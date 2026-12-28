@@ -1,54 +1,50 @@
-# sv
+# حِفْظُ جُزْءِ عَمَّ — Hifdz Juz 30
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Aplikasi web interaktif untuk membantu proses menghafal, murojaah, dan kuis Al-Qur'an **Juz 30 (Surat 78 An-Naba hingga 114 An-Nas)** secara langsung dengan teks Arab Uthmani **tanpa terjemah sama sekali**.
 
-## Creating a project
+Seluruh progres latihan disimpan secara lokal di browser menggunakan `localStorage` tanpa perlu login.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Fitur Utama
 
-```sh
-# create a new project
-npx sv create my-app
-```
+1. **Tebak Urutan Surat** — Menebak surat sebelum, sesudah, serta nomor urut surat (78–114).
+2. **Tebak Jumlah Ayat** — Menguji hafalan jumlah ayat dari setiap surat di Juz 'Amma.
+3. **Tebak Makkiyah / Madaniyah** — Membedakan golongan surat Makkiyah dan Madaniyah.
+4. **Tebak Lanjutan Ayat x di Surat x** — Memilih surat terlebih dahulu, lalu menebak ayat lanjutan dari ayat yang ditampilkan.
+5. **Tebak Sebelum Ayat x di Surat x** — Memilih surat terlebih dahulu, lalu menebak ayat sebelum ayat yang ditampilkan.
+6. **Mode Murojaah & Baca Mushaf** — Membaca surat Juz 30 (Arab saja), dilengkapi **Mode Uji Hafalan (Samar)** untuk mengaburkan ayat dan mengetuknya saat ingin mengintip, serta penanda **Sudah Hafal**.
+7. **Progres Lokal (`localStorage`)** — Menyimpan XP, streak jawaban, akurasi per mode, status hafalan per surat, riwayat sesi, serta tema terang/gelap.
+8. **Responsif Mobile & Desktop** — Mendukung tampilan sentuh di ponsel maupun shortcut keyboard (`1`–`4` untuk memilih jawaban, `Enter`/`Space` untuk lanjut) di desktop.
 
-To recreate this project with the same configuration:
+## Teknologi
 
-```sh
-# recreate this project
-bun x sv@1.12.1 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" playwright="demo:yes" tailwindcss="plugins:typography,forms" sveltekit-adapter="adapter:cloudflare" --install bun .
-```
+- [SvelteKit](https://svelte.dev/docs/kit) + Svelte 5 (Runes)
+- [Tailwind CSS v4](https://tailwindcss.com/)
+- TypeScript
+- Tipografi Arab: `Amiri Quran` & `Amiri`
+- Pengujian: Vitest & Playwright
 
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
+## Menjalankan Proyek
 
 ```sh
-npx sv add tailwindcss
+# Install dependencies
+bun install
+
+# Jalankan server development
+bun run dev
 ```
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Pengujian & Build
 
 ```sh
-npm run dev
+# Typecheck
+bun run check
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+# Unit test
+bun run test:unit --run src/lib/quiz/generator.spec.ts
+
+# E2E test (Playwright)
+npx playwright test src/routes/page.svelte.e2e.ts
+
+# Build produksi
+bun run build
 ```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
