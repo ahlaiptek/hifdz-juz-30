@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { getSurahByNumber } from '#lib/data/juz30.ts';
+	import { KITABS } from '#lib/data/mutun.ts';
 	import { MODE_LABELS } from '#lib/quiz/modes.ts';
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
 
@@ -269,6 +270,63 @@
 				Buka Daftar Surat &rarr;
 			</span>
 		</a>
+	</section>
+
+	<!-- Section 4: Nadzom & Matan Kitab (Arab) -->
+	<section class="space-y-4">
+		<div class="flex flex-wrap items-center justify-between gap-2">
+			<div>
+				<h3 class="text-lg font-extrabold text-stone-900 sm:text-xl dark:text-stone-50">
+					Nadzom & Matan Kitab (Arab)
+				</h3>
+				<p class="text-xs text-stone-500 dark:text-stone-400">
+					Baca & murojaah kitab klasik (teks Arab saja) dengan mode bait, grid, mushaf, atau acak.
+				</p>
+			</div>
+			<a
+				href={resolve('/kitab')}
+				class="text-xs font-bold text-emerald-700 transition hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+			>
+				Lihat Semua &rarr;
+			</a>
+		</div>
+
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			{#each KITABS as kitab (kitab.slug)}
+				<a
+					href={resolve('/kitab/[slug]', { slug: kitab.slug })}
+					class="group flex flex-col justify-between rounded-3xl bg-white p-5 text-left shadow-sm ring-1 ring-stone-200/80 transition hover:-translate-y-1 hover:shadow-md hover:ring-emerald-400 dark:bg-emerald-950/40 dark:ring-emerald-800/60 dark:hover:ring-emerald-500"
+				>
+					<div>
+						<div class="flex items-center justify-between gap-2">
+							<span
+								class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300"
+							>
+								{kitab.category}
+							</span>
+							<span class="text-[11px] font-semibold text-stone-400">
+								{kitab.totalItems} {kitab.kind === 'nadzom' ? 'Bait' : 'Pasal'}
+							</span>
+						</div>
+						<p
+							class="font-arabic mt-3 text-right text-2xl font-bold text-stone-900 dark:text-stone-50"
+							dir="rtl"
+						>
+							{kitab.arabicTitle}
+						</p>
+						<h4 class="mt-1.5 text-sm font-extrabold text-stone-800 dark:text-stone-100">
+							{kitab.title}
+						</h4>
+					</div>
+					<div
+						class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 transition group-hover:translate-x-1 dark:text-emerald-400"
+					>
+						<span>Buka Kitab</span>
+						<span>&rarr;</span>
+					</div>
+				</a>
+			{/each}
+		</div>
 	</section>
 
 	<!-- Recent Activity & Reset All Data -->

@@ -122,8 +122,34 @@ test.describe('Hifdz Juz 30 App', () => {
 		await expect(page.getByText(/Mirip awalan:/).first()).toBeVisible();
 
 		// Custom x ayahs (e.g. 7 ayahs) in Daftar mode
-		await page.getByRole('button', { name: 'Daftar' }).click();
+		await page.getByRole('button', { name: 'Daftar', exact: true }).click();
 		await page.getByLabel('Jumlah ayat per bagian').fill('7');
 		await expect(page.getByText('Bagian 1 • Ayat 1–7')).toBeVisible();
+	});
+
+	test('renders all 5 kitab on home page and supports kitab reader modes with persistence', async ({
+		page
+	}) => {
+		await page.goto('/');
+
+		await expect(page.getByText('Nadzom Alala')).toBeVisible();
+		await expect(page.getByText('Nadzom Imriti')).toBeVisible();
+		await expect(page.getByText('Matan Jurumiyah')).toBeVisible();
+		await expect(page.getByText('Nadzom Jazariyah')).toBeVisible();
+		await expect(page.getByText('Nadzom Aqidatul Awwam')).toBeVisible();
+
+		await page.getByText('Nadzom Alala').click();
+		await expect(page).toHaveURL(/\/kitab\/alala$/);
+		await expect(page.getByText('أَلَا لَا تَنَالُ الْعِلْمَ إِلَّا بِسِتَّةٍ')).toBeVisible();
+
+		// Divide per 5 and switch to Grid, then reload to verify persistence
+		await page.getByRole('button', { name: 'Per 5' }).click();
+		await page.getByRole('button', { name: 'Grid' }).click();
+		await page.reload();
+		await expect(page.getByText('#1–5 (5)')).toBeVisible();
+
+		// Check Matan Jurumiyah
+		await page.goto('/kitab/jurumiyah');
+		await expect(page.getByText('مَتْنُ الْآجُرُّوْمِيَّةِ')).toBeVisible();
 	});
 });
