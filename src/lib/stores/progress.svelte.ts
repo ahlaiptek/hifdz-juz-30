@@ -186,7 +186,23 @@ class ProgressStore {
 		const currentTheme = this.state.theme;
 		this.state = createDefaultState();
 		this.state.theme = currentTheme;
+		if (typeof window !== 'undefined') {
+			try {
+				window.localStorage.removeItem(STORAGE_KEY);
+			} catch {
+				// Ignore storage errors
+			}
+		}
 		this.save();
+	}
+
+	get hasAnyData(): boolean {
+		return (
+			this.state.totalAnswered > 0 ||
+			this.state.totalXp > 0 ||
+			this.memorizedCount > 0 ||
+			this.state.recentSessions.length > 0
+		);
 	}
 
 	get memorizedCount(): number {

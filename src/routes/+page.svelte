@@ -5,6 +5,7 @@
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
 
 	let confirmReset = $state(false);
+	let resetDoneMessage = $state(false);
 
 	const memorizedPercent = $derived(Math.round((progressStore.memorizedCount / 37) * 100));
 </script>
@@ -280,73 +281,96 @@
 		</a>
 	</section>
 
-	<!-- Recent Activity & Reset -->
-	{#if progressStore.state.recentSessions.length > 0 || progressStore.state.totalAnswered > 0}
-		<section
-			class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-stone-200/80 dark:bg-emerald-950/40 dark:ring-emerald-800/60"
-		>
-			<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+	<!-- Recent Activity & Reset All Data -->
+	<section
+		class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-stone-200/80 dark:bg-emerald-950/40 dark:ring-emerald-800/60"
+	>
+		<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+			<div>
 				<h3 class="text-base font-extrabold text-stone-900 dark:text-stone-50">
-					Riwayat Latihan Terakhir
+					Data & Riwayat Latihan
 				</h3>
-				{#if !confirmReset}
-					<button
-						type="button"
-						onclick={() => (confirmReset = true)}
-						class="text-xs font-semibold text-rose-600 hover:underline dark:text-rose-400"
-					>
-						Reset Progres
-					</button>
-				{:else}
-					<div class="flex items-center gap-2">
-						<span class="text-xs text-stone-500">Yakin hapus semua data?</span>
-						<button
-							type="button"
-							onclick={() => {
-								progressStore.resetProgress();
-								confirmReset = false;
-							}}
-							class="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-bold text-white"
-						>
-							Ya, Hapus
-						</button>
-						<button
-							type="button"
-							onclick={() => (confirmReset = false)}
-							class="rounded-lg bg-stone-200 px-2.5 py-1 text-xs font-bold text-stone-700"
-						>
-							Batal
-						</button>
-					</div>
-				{/if}
+				<p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+					Tersimpan di localStorage browser • {progressStore.state.totalXp} XP •{' '}
+					{progressStore.memorizedCount}/37 surat hafal • {progressStore.state.totalAnswered} soal
+					terjawab
+				</p>
 			</div>
 
-			{#if progressStore.state.recentSessions.length > 0}
-				<div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-					{#each progressStore.state.recentSessions.slice(0, 6) as session (session.id)}
-						{@const s = session.surahNumber ? getSurahByNumber(session.surahNumber) : null}
-						<div
-							class="flex items-center justify-between rounded-2xl bg-stone-50 px-4 py-3 dark:bg-emerald-900/30"
-						>
-							<div>
-								<p class="text-xs font-bold text-stone-800 dark:text-stone-100">
-									{MODE_LABELS[session.mode]}
-								</p>
-								{#if s}
-									<p class="font-arabic text-sm text-emerald-700 dark:text-emerald-400">
-										{s.arabicName}
-									</p>
-								{/if}
-							</div>
-							<span
-								class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-800 dark:bg-emerald-800/70 dark:text-emerald-200"
-							>
-								{session.score}/{session.total}
-							</span>
-						</div>
-					{/each}
+			{#if !confirmReset}
+				<button
+					type="button"
+					disabled={!progressStore.hasAnyData}
+					onclick={() => {
+						confirmReset = true;
+						resetDoneMessage = false;
+					}}
+					class="shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition {progressStore.hasAnyData
+						? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60 dark:hover:bg-rose-900/60'
+						: 'cursor-not-allowed bg-stone-100 text-stone-400 dark:bg-emerald-950/30 dark:text-stone-600'}"
+				>
+					🗑️ Reset Semua Data
+				</button>
+			{:else}
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="text-xs font-medium text-rose-600 dark:text-rose-400">
+						Hapus semua progres, XP & hafalan?
+					</span>
+					<button
+						type="button"
+						onclick={() => {
+							progressStore.resetProgress();
+							confirmReset = false;
+							resetDoneMessage = true;
+						}}
+						class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-rose-700"
+					>
+						Ya, Reset Semua
+					</button>
+					<button
+						type="button"
+						onclick={() => (confirmReset = false)}
+						class="rounded-xl bg-stone-200 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-stone-300 dark:bg-emerald-900/60 dark:text-stone-200"
+					>
+						Batal
+					</button>
 				</div>
 			{/if}
-		</section>
-	{/if}
+		</div>
+
+		{#if resetDoneMessage}
+			<div
+				class="mt-4 rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:ring-emerald-700/60"
+			>
+				✓ Semua data progres, XP, streak, dan status hafalan telah direset.
+			</div>
+		{/if}
+
+		{#if progressStore.state.recentSessions.length > 0}
+			<div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+				{#each progressStore.state.recentSessions.slice(0, 6) as session (session.id)}
+					{@const s = session.surahNumber ? getSurahByNumber(session.surahNumber) : null}
+					<div
+						class="flex items-center justify-between rounded-2xl bg-stone-50 px-4 py-3 dark:bg-emerald-900/30"
+					>
+						<div>
+							<p class="text-xs font-bold text-stone-800 dark:text-stone-100">
+								{MODE_LABELS[session.mode]}
+							</p>
+							{#if s}
+								<p class="font-arabic text-sm text-emerald-700 dark:text-emerald-400">
+									{s.arabicName}
+								</p>
+							{/if}
+						</div>
+						<span
+							class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-800 dark:bg-emerald-800/70 dark:text-emerald-200"
+						>
+							{session.score}/{session.total}
+						</span>
+					</div>
+				{/each}
+			</div>
+		{/if}
+	</section>
 </div>

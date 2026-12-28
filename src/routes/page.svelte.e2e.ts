@@ -56,6 +56,27 @@ test.describe('Hifdz Juz 30 App', () => {
 		await expect(page.getByText('سُورَةُ النَّاسِ')).toBeVisible();
 	});
 
+	test('can reset all progress data from home page', async ({ page }) => {
+		await page.goto('/');
+		await page.getByText('1. Tebak Urutan Surat').click();
+		await page.locator('button:has-text("1")').first().click();
+		await page.getByRole('button', { name: /Keluar/ }).click();
+
+		await page.getByRole('button', { name: /Reset Semua Data/ }).click();
+		await page.getByRole('button', { name: /Ya, Reset Semua/ }).click();
+
+		await expect(
+			page.getByText('Semua data progres, XP, streak, dan status hafalan telah direset.')
+		).toBeVisible();
+
+		const stored = await page.evaluate(() =>
+			window.localStorage.getItem('hifdz_juz30_progress_v1')
+		);
+		const parsed = JSON.parse(stored!);
+		expect(parsed.totalAnswered).toBe(0);
+		expect(parsed.totalXp).toBe(0);
+	});
+
 	test('is responsive on mobile viewport without horizontal overflow', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 812 });
 		await page.goto('/');
