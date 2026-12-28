@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Hifdz Juz 30 App', () => {
+	test('renders all 5 quiz modes and murojaah on home page', async ({ page }) => {
+		await page.goto('/');
+
+		await expect(page.getByRole('heading', { name: 'Hifdz Juz 30' })).toBeVisible();
+		await expect(page.getByText('1. Tebak Urutan Surat')).toBeVisible();
+		await expect(page.getByText('2. Tebak Jumlah Ayat')).toBeVisible();
+		await expect(page.getByText('3. Tebak Makkiyah / Madaniyah')).toBeVisible();
+		await expect(page.getByText('4. Tebak Lanjutan Ayat x di Surat x')).toBeVisible();
+		await expect(page.getByText('5. Tebak Sebelum Ayat x di Surat x')).toBeVisible();
+		await expect(page.getByText('Murojaah & Baca Mushaf Juz 30')).toBeVisible();
+	});
+
+	test('can play Tebak Urutan Surat and persist progress in localStorage', async ({ page }) => {
+		await page.goto('/');
+		await page.getByText('1. Tebak Urutan Surat').click();
+
+		await expect(page.getByText('1/10')).toBeVisible();
+		// Click the first option button inside the quiz card
+		await page.locator('button:has-text("1")').first().click();
+		await expect(page.getByRole('button', { name: /Soal Berikutnya/ })).toBeVisible();
+
+		const stored = await page.evaluate(() =>
+			window.localStorage.getItem('hifdz_juz30_progress_v1')
+		);
+		expect(stored).not.toBeNull();
+		const parsed = JSON.parse(stored!);
+		expect(parsed.totalAnswered).toBe(1);
+	});
+
+	test('requires selecting a surah first for Tebak Lanjutan Ayat', async ({ page }) => {
+		await page.goto('/');
+		await page.getByText('4. Tebak Lanjutan Ayat x di Surat x').click();
+
+		await expect(page.getByText('Pilih Surat — Tebak Lanjutan Ayat')).toBeVisible();
+		await page.getByText('78', { exact: true }).first().click();
+
+		await expect(page.getByText(/Lanjutan Ayat \d+ di/)).toBeVisible();
+		await expect(page.getByText('1/10')).toBeVisible();
+	});
+
+	test('is responsive on mobile viewport without horizontal overflow', async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 812 });
+		await page.goto('/');
+
+		const hasHorizontalOverflow = await page.evaluate(
+			() => document.documentElement.scrollWidth > document.documentElement.clientWidth
+		);
+		expect(hasHorizontalOverflow).toBe(false);
+	});
+});
