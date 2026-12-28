@@ -25,10 +25,6 @@
 				<h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
 					Latih & Murojaah Hafalan Juz 30
 				</h2>
-				<p class="text-sm leading-relaxed text-emerald-100/90">
-					Pilih mode kuis untuk menguji urutan surat, jumlah ayat, golongan Makkiyah/Madaniyah,
-					atau sambung ayat per surat. Semua progres tersimpan otomatis di perangkatmu.
-				</p>
 			</div>
 
 			<div class="grid grid-cols-3 gap-2.5 sm:gap-3 lg:min-w-[340px]">
@@ -59,9 +55,6 @@
 				<h3 class="text-lg font-extrabold text-stone-900 sm:text-xl dark:text-stone-50">
 					Kuis Pengetahuan Surat Juz 30
 				</h3>
-				<p class="text-xs text-stone-500 sm:text-sm dark:text-stone-400">
-					Langsung mulai 10 soal acak dari seluruh Juz 30
-				</p>
 			</div>
 		</div>
 
@@ -179,9 +172,6 @@
 			<h3 class="text-lg font-extrabold text-stone-900 sm:text-xl dark:text-stone-50">
 				Kuis Sambung Ayat (Pilih Surat Dulu)
 			</h3>
-			<p class="text-xs text-stone-500 sm:text-sm dark:text-stone-400">
-				Pilih surat tertentu (78–114) untuk menguji hafalan lanjutan & ayat sebelumnya
-			</p>
 		</div>
 
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -292,8 +282,7 @@
 				</h3>
 				<p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
 					Tersimpan di localStorage browser • {progressStore.state.totalXp} XP •{' '}
-					{progressStore.memorizedCount}/37 surat hafal • {progressStore.state.totalAnswered} soal
-					terjawab
+					{progressStore.memorizedCount}/37 surat hafal • {progressStore.state.totalAnswered} soal terjawab
 				</p>
 			</div>
 

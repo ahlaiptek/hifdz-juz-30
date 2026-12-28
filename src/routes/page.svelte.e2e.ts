@@ -86,4 +86,32 @@ test.describe('Hifdz Juz 30 App', () => {
 		);
 		expect(hasHorizontalOverflow).toBe(false);
 	});
+
+	test('murojaah reader supports dividing per 5 or custom x ayahs with distinct ayah colors', async ({
+		page
+	}) => {
+		await page.goto('/murojaah/78');
+
+		// Colorful ayahs active by default with distinct border accents per ayah
+		await expect(page.locator('.border-emerald-500').first()).toBeVisible();
+		await expect(page.locator('.border-sky-500').first()).toBeVisible();
+		await expect(page.locator('.border-amber-500').first()).toBeVisible();
+		await expect(page.locator('.border-rose-500').first()).toBeVisible();
+		await expect(page.locator('.border-violet-500').first()).toBeVisible();
+
+		// Divide per 5 ayahs (40 ayahs -> 8 sections)
+		await page.getByRole('button', { name: 'Per 5 Ayat' }).click();
+		await expect(page.getByText('Bagian 1 • Ayat 1–5')).toBeVisible();
+		await expect(page.getByText('Bagian 8 • Ayat 36–40')).toBeVisible();
+
+		// Focus on a single 5-ayah section
+		await page.getByRole('button', { name: 'Ayat 6–10' }).click();
+		await expect(page.getByText('Bagian 2 • Ayat 6–10')).toBeVisible();
+		await expect(page.getByText('Bagian 1 • Ayat 1–5')).not.toBeVisible();
+
+		// Custom x ayahs (e.g. 7 ayahs)
+		await page.getByLabel('Jumlah ayat per bagian').fill('7');
+		await expect(page.getByText('Bagian 1 • Ayat 1–7')).toBeVisible();
+		await expect(page.getByText('Bagian 6 • Ayat 36–40')).toBeVisible();
+	});
 });
