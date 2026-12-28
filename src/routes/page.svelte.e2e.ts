@@ -104,14 +104,26 @@ test.describe('Hifdz Juz 30 App', () => {
 		await expect(page.getByText('Bagian 1 • Ayat 1–5')).toBeVisible();
 		await expect(page.getByText('Bagian 8 • Ayat 36–40')).toBeVisible();
 
-		// Focus on a single 5-ayah section
+		// Focus on a single 5-ayah section and switch view mode to Mushaf
 		await page.getByRole('button', { name: 'Ayat 6–10' }).click();
 		await expect(page.getByText('Bagian 2 • Ayat 6–10')).toBeVisible();
 		await expect(page.getByText('Bagian 1 • Ayat 1–5')).not.toBeVisible();
 
-		// Custom x ayahs (e.g. 7 ayahs)
+		await page.getByRole('button', { name: 'Mushaf' }).click();
+
+		// Reload page and verify state is preserved from localStorage
+		await page.reload();
+		await expect(page.getByText('Bagian 2 • Ayat 6–10')).toBeVisible();
+		await expect(page.getByText('Bagian 1 • Ayat 1–5')).not.toBeVisible();
+
+		// Test Kemiripan Awalan view mode on At-Takwir (81)
+		await page.goto('/murojaah/81');
+		await page.getByRole('button', { name: 'Kemiripan Awalan' }).click();
+		await expect(page.getByText(/Mirip awalan:/).first()).toBeVisible();
+
+		// Custom x ayahs (e.g. 7 ayahs) in Daftar mode
+		await page.getByRole('button', { name: 'Daftar' }).click();
 		await page.getByLabel('Jumlah ayat per bagian').fill('7');
 		await expect(page.getByText('Bagian 1 • Ayat 1–7')).toBeVisible();
-		await expect(page.getByText('Bagian 6 • Ayat 36–40')).toBeVisible();
 	});
 });

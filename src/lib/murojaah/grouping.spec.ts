@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Ayah } from '#lib/data/juz30.ts';
-import { groupAyahs } from './grouping.ts';
+import {
+	groupAyahs,
+	groupAyahsByOpeningSimilarity,
+	normalizeArabicWord,
+	shuffleAyahs
+} from './grouping.ts';
 
 function makeAyahs(count: number): Ayah[] {
 	return Array.from({ length: count }, (_, idx) => ({
@@ -47,5 +52,40 @@ describe('groupAyahs', () => {
 		const byOne = groupAyahs(ayahs, 1);
 		expect(byOne).toHaveLength(4);
 		expect(byOne[3]).toMatchObject({ index: 3, startAyah: 4, endAyah: 4 });
+	});
+});
+
+describe('shuffleAyahs', () => {
+	it('returns all ayahs without losing or duplicating any', () => {
+		const ayahs = makeAyahs(10);
+		const shuffled = shuffleAyahs(ayahs, 42);
+		expect(shuffled).toHaveLength(10);
+		expect(shuffled.map((a) => a.number).sort((a, b) => a - b)).toEqual([
+			1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+		]);
+		expect(shuffled.map((a) => a.number)).not.toEqual(ayahs.map((a) => a.number));
+	});
+});
+
+describe('groupAyahsByOpeningSimilarity', () => {
+	it('normalizes Arabic diacritics and alef variants', () => {
+		expect(normalizeArabicWord('إِذَا')).toBe('اذا');
+		expect(normalizeArabicWord('وَإِذَا')).toBe('واذا');
+	});
+
+	it('clusters ayahs with similar opening words (including leading و/ف)', () => {
+		const ayahs: Ayah[] = [
+			{ number: 1, text: 'إِذَا ٱلشَّمْسُ كُوِّرَتْ' },
+			{ number: 2, text: 'وَإِذَا ٱلنُّجُومُ ٱنكَدَرَتْ' },
+			{ number: 3, text: 'عَلِمَتْ نَفْسٌ مَّآ أَحْضَرَتْ' },
+			{ number: 4, text: 'وَإِذَا ٱلْجِبَالُ سُيِّرَتْ' }
+		];
+
+		const groups = groupAyahsByOpeningSimilarity(ayahs);
+		expect(groups).toHaveLength(2);
+		expect(groups[0].ayahs.map((a) => a.number)).toEqual([1, 2, 4]);
+		expect(groups[0].label).toContain('Mirip awalan:');
+		expect(groups[1].ayahs.map((a) => a.number)).toEqual([3]);
+		expect(groups[1].label).toBe('Awalan Lainnya');
 	});
 });
