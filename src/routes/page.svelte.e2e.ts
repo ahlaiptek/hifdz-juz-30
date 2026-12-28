@@ -41,6 +41,21 @@ test.describe('Hifdz Juz 30 App', () => {
 		await expect(page.getByText('1/10')).toBeVisible();
 	});
 
+	test('updates URL on navigation and preserves page on reload', async ({ page }) => {
+		await page.goto('/');
+		await page.getByText('1. Tebak Urutan Surat').click();
+		await expect(page).toHaveURL(/\/kuis\/urutan$/);
+
+		await page.reload();
+		await expect(page).toHaveURL(/\/kuis\/urutan$/);
+		await expect(page.getByText('1/10')).toBeVisible();
+
+		await page.goto('/murojaah/114');
+		await page.reload();
+		await expect(page).toHaveURL(/\/murojaah\/114$/);
+		await expect(page.getByText('سُورَةُ النَّاسِ')).toBeVisible();
+	});
+
 	test('is responsive on mobile viewport without horizontal overflow', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 812 });
 		await page.goto('/');
