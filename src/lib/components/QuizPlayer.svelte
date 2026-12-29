@@ -76,6 +76,19 @@
 		}
 	}
 
+	function getOptionButtonStyle(optionId: string): string {
+		if (!isAnswered) {
+			return 'border-stone-200/90 bg-white text-stone-900 hover:border-emerald-400 hover:bg-emerald-50/40 dark:border-emerald-900/70 dark:bg-[#111a16] dark:text-stone-100 dark:hover:border-emerald-600 dark:hover:bg-emerald-950/50';
+		}
+		if (currentQuestion && optionId === currentQuestion.correctOptionId) {
+			return 'border-emerald-500 bg-emerald-50/90 text-emerald-950 ring-1 ring-emerald-500 dark:border-emerald-400 dark:bg-emerald-950/80 dark:text-emerald-50 dark:ring-emerald-400';
+		}
+		if (selectedOptionId === optionId) {
+			return 'border-rose-500 bg-rose-50/90 text-rose-950 ring-1 ring-rose-500 dark:border-rose-500 dark:bg-rose-950/70 dark:text-rose-100 dark:ring-rose-500';
+		}
+		return 'border-stone-200/60 bg-stone-50/60 text-stone-400 opacity-55 dark:border-emerald-950 dark:bg-emerald-950/20 dark:text-stone-500';
+	}
+
 	const isVerseQuiz = $derived(mode === 'lanjutan_ayat' || mode === 'sebelum_ayat');
 	const accuracyPercent = $derived(
 		questions.length > 0 ? Math.round((score / questions.length) * 100) : 0
@@ -87,15 +100,45 @@
 <div class="mx-auto w-full max-w-3xl">
 	{#if finished}
 		<div
-			class="animate-pop rounded-3xl bg-white p-6 text-center shadow-lg ring-1 ring-stone-200 sm:p-10 dark:bg-emerald-950/60 dark:ring-emerald-800/60"
+			class="animate-pop rounded-2xl border border-stone-200/90 bg-white p-6 text-center shadow-sm sm:p-10 dark:border-emerald-900/70 dark:bg-[#111a16]"
 		>
 			<div
-				class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-4xl dark:bg-emerald-900/70"
+				class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-800/70 dark:bg-emerald-950/70 dark:text-emerald-400"
 			>
-				{accuracyPercent >= 80 ? '🌟' : accuracyPercent >= 50 ? '📖' : '💪'}
+				{#if accuracyPercent >= 80}
+					<svg
+						class="h-8 w-8"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+						<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+						<path d="M4 22h16" />
+						<path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+						<path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+						<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+					</svg>
+				{:else}
+					<svg
+						class="h-8 w-8"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+						<path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+					</svg>
+				{/if}
 			</div>
 
-			<h2 class="text-2xl font-extrabold text-stone-900 sm:text-3xl dark:text-stone-50">
+			<h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-50">
 				{#if accuracyPercent === 100}
 					Mumtaz! Sempurna!
 				{:else if accuracyPercent >= 80}
@@ -106,34 +149,40 @@
 					Semangat! Ulangi Lagi Ya
 				{/if}
 			</h2>
-			<p class="mt-1 text-sm text-stone-600 dark:text-stone-400">{modeTitle}</p>
+			<p class="mt-1.5 text-sm text-stone-500 dark:text-stone-400">{modeTitle}</p>
 
 			<div class="mt-6 grid grid-cols-3 gap-3">
-				<div class="rounded-2xl bg-stone-50 p-4 dark:bg-emerald-900/40">
+				<div
+					class="rounded-xl border border-stone-200/70 bg-stone-50/70 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/40"
+				>
 					<p class="text-xs font-medium text-stone-500 dark:text-stone-400">Benar</p>
-					<p class="mt-1 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+					<p class="mt-1 text-2xl font-bold text-emerald-600 tabular-nums dark:text-emerald-400">
 						{score}/{questions.length}
 					</p>
 				</div>
-				<div class="rounded-2xl bg-stone-50 p-4 dark:bg-emerald-900/40">
+				<div
+					class="rounded-xl border border-stone-200/70 bg-stone-50/70 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/40"
+				>
 					<p class="text-xs font-medium text-stone-500 dark:text-stone-400">Akurasi</p>
-					<p class="mt-1 text-2xl font-extrabold text-stone-900 dark:text-stone-50">
+					<p class="mt-1 text-2xl font-bold text-stone-900 tabular-nums dark:text-stone-50">
 						{accuracyPercent}%
 					</p>
 				</div>
-				<div class="rounded-2xl bg-stone-50 p-4 dark:bg-emerald-900/40">
+				<div
+					class="rounded-xl border border-stone-200/70 bg-stone-50/70 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/40"
+				>
 					<p class="text-xs font-medium text-stone-500 dark:text-stone-400">XP Didapat</p>
-					<p class="mt-1 text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+					<p class="mt-1 text-2xl font-bold text-amber-600 tabular-nums dark:text-amber-400">
 						+{sessionXp}
 					</p>
 				</div>
 			</div>
 
-			<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+			<div class="mt-8 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
 				<button
 					type="button"
 					onclick={onReplay}
-					class="rounded-2xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
+					class="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
 				>
 					Main Lagi
 				</button>
@@ -141,7 +190,7 @@
 					<button
 						type="button"
 						onclick={onChooseAnotherSurah}
-						class="rounded-2xl bg-emerald-50 px-6 py-3.5 text-sm font-bold text-emerald-700 ring-1 ring-emerald-200 transition hover:bg-emerald-100 dark:bg-emerald-900/50 dark:text-emerald-300 dark:ring-emerald-700"
+						class="rounded-xl border border-emerald-200 bg-emerald-50 px-6 py-3 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
 					>
 						Pilih Surat Lain
 					</button>
@@ -149,7 +198,7 @@
 				<button
 					type="button"
 					onclick={onExit}
-					class="rounded-2xl bg-white px-6 py-3.5 text-sm font-bold text-stone-700 ring-1 ring-stone-200 transition hover:bg-stone-50 dark:bg-emerald-950/60 dark:text-stone-300 dark:ring-emerald-800"
+					class="rounded-xl border border-stone-200 bg-white px-6 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-stone-300"
 				>
 					Kembali ke Beranda
 				</button>
@@ -161,19 +210,30 @@
 			<button
 				type="button"
 				onclick={onExit}
-				class="rounded-xl px-3 py-1.5 text-xs font-semibold text-stone-600 ring-1 ring-stone-200 transition hover:bg-white dark:text-stone-300 dark:ring-emerald-800/60 dark:hover:bg-emerald-950/60"
+				class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 transition hover:bg-stone-50 dark:border-emerald-900/70 dark:bg-[#111a16] dark:text-stone-300 dark:hover:bg-emerald-950/60"
 			>
-				&larr; Keluar
+				<svg
+					class="h-3.5 w-3.5"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="m15 18-6-6 6-6" />
+				</svg>
+				<span>Keluar</span>
 			</button>
 
 			<div class="flex flex-1 items-center gap-3">
-				<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-stone-200 dark:bg-emerald-950">
+				<div class="h-2 flex-1 overflow-hidden rounded-full bg-stone-200 dark:bg-emerald-950">
 					<div
-						class="h-full rounded-full bg-emerald-500 transition-all duration-300"
+						class="h-full rounded-full bg-emerald-600 transition-all duration-300 dark:bg-emerald-500"
 						style="width: {progressPercent}%"
 					></div>
 				</div>
-				<span class="text-xs font-bold text-stone-600 tabular-nums dark:text-stone-300">
+				<span class="text-xs font-semibold text-stone-600 tabular-nums dark:text-stone-300">
 					{currentIndex + 1}/{questions.length}
 				</span>
 			</div>
@@ -181,13 +241,26 @@
 			<div class="flex items-center gap-2">
 				{#if progressStore.state.currentAnswerStreak > 0}
 					<span
-						class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
+						class="inline-flex items-center gap-1 rounded-lg border border-amber-200/80 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 tabular-nums dark:border-amber-800/50 dark:bg-amber-950/50 dark:text-amber-300"
 					>
-						🔥 {progressStore.state.currentAnswerStreak}
+						<svg
+							class="h-3.5 w-3.5 text-amber-600 dark:text-amber-400"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path
+								d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"
+							/>
+						</svg>
+						{progressStore.state.currentAnswerStreak}
 					</span>
 				{/if}
 				<span
-					class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300"
+					class="rounded-lg border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 tabular-nums dark:border-emerald-800/50 dark:bg-emerald-950/50 dark:text-emerald-300"
 				>
 					{score} Benar
 				</span>
@@ -196,13 +269,13 @@
 
 		<!-- Question Card -->
 		<div
-			class="rounded-3xl bg-white p-5 shadow-md ring-1 ring-stone-200/80 sm:p-8 dark:bg-emerald-950/50 dark:ring-emerald-800/60 {shakeWrong
+			class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs sm:p-8 dark:border-emerald-900/70 dark:bg-[#111a16] {shakeWrong
 				? 'animate-shake'
 				: ''}"
 		>
-			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+			<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
 				<span
-					class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300"
+					class="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200/70 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-800/70"
 				>
 					{modeTitle}
 				</span>
@@ -213,7 +286,7 @@
 
 			{#if currentQuestion.promptArabic}
 				<div
-					class="my-4 rounded-2xl bg-stone-50/90 px-5 py-6 text-center ring-1 ring-stone-200/60 sm:px-8 sm:py-8 dark:bg-emerald-900/30 dark:ring-emerald-800/40"
+					class="my-4 rounded-xl border border-stone-200/70 bg-stone-50/70 px-5 py-6 text-center sm:px-8 sm:py-8 dark:border-emerald-900/50 dark:bg-emerald-950/30"
 				>
 					<p
 						class="font-quran text-stone-900 dark:text-stone-50 {isVerseQuiz
@@ -234,24 +307,16 @@
 			<!-- Options -->
 			<div class="mt-5 grid gap-3 {isVerseQuiz ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}">
 				{#each currentQuestion.options as option, idx (option.id)}
-					{@const isSelected = selectedOptionId === option.id}
-					{@const isRightOption = option.id === currentQuestion.correctOptionId}
-					{@const buttonStyle = !isAnswered
-						? 'bg-white hover:bg-emerald-50/70 hover:ring-emerald-400 ring-stone-200 text-stone-900 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/50 dark:ring-emerald-800/60 dark:text-stone-100'
-						: isRightOption
-							? 'bg-emerald-50 ring-2 ring-emerald-500 text-emerald-950 dark:bg-emerald-900/60 dark:ring-emerald-400 dark:text-emerald-50'
-							: isSelected
-								? 'bg-rose-50 ring-2 ring-rose-500 text-rose-950 dark:bg-rose-950/60 dark:ring-rose-500 dark:text-rose-100'
-								: 'bg-stone-50/60 ring-stone-200/60 text-stone-400 opacity-60 dark:bg-emerald-950/30 dark:ring-emerald-900/40 dark:text-stone-500'}
-
 					<button
 						type="button"
 						disabled={isAnswered}
 						onclick={() => selectOption(option.id)}
-						class="group flex items-center justify-between gap-4 rounded-2xl p-4 text-left ring-1 transition active:scale-[0.99] {buttonStyle}"
+						class="group flex items-center justify-between gap-4 rounded-xl border p-4 text-left transition active:scale-[0.99] {getOptionButtonStyle(
+							option.id
+						)}"
 					>
 						<span
-							class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-xs font-bold text-stone-500 dark:bg-emerald-900/60 dark:text-stone-400"
+							class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-xs font-bold text-stone-500 tabular-nums dark:bg-emerald-950 dark:text-stone-400"
 						>
 							{idx + 1}
 						</span>
@@ -272,12 +337,31 @@
 							{/if}
 						</div>
 
-						{#if isAnswered && isRightOption}
-							<span class="shrink-0 text-lg font-bold text-emerald-600 dark:text-emerald-400">
-								✓
-							</span>
-						{:else if isAnswered && isSelected && !isRightOption}
-							<span class="shrink-0 text-lg font-bold text-rose-600 dark:text-rose-400">✕</span>
+						{#if isAnswered && option.id === currentQuestion.correctOptionId}
+							<svg
+								class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<polyline points="20 6 9 17 4 12" />
+							</svg>
+						{:else if isAnswered && selectedOptionId === option.id && option.id !== currentQuestion.correctOptionId}
+							<svg
+								class="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<path d="M18 6 6 18" />
+								<path d="m6 6 12 12" />
+							</svg>
 						{/if}
 					</button>
 				{/each}
@@ -286,11 +370,11 @@
 			<!-- Feedback Banner -->
 			{#if isAnswered}
 				<div
-					class="animate-pop mt-5 flex flex-col items-start justify-between gap-4 rounded-2xl p-4 sm:flex-row sm:items-center {isCorrect
-						? 'bg-emerald-50 ring-1 ring-emerald-200 dark:bg-emerald-900/40 dark:ring-emerald-700/60'
-						: 'bg-rose-50 ring-1 ring-rose-200 dark:bg-rose-950/50 dark:ring-rose-800/60'}"
+					class="animate-pop mt-5 flex flex-col items-start justify-between gap-4 rounded-xl border p-4 sm:flex-row sm:items-center {isCorrect
+						? 'border-emerald-200 bg-emerald-50/80 dark:border-emerald-800/70 dark:bg-emerald-950/60'
+						: 'border-rose-200 bg-rose-50/80 dark:border-rose-800/70 dark:bg-rose-950/40'}"
 				>
-					<div class="space-y-1">
+					<div class="space-y-0.5">
 						<p
 							class="text-sm font-bold {isCorrect
 								? 'text-emerald-800 dark:text-emerald-300'
@@ -306,7 +390,7 @@
 					<button
 						type="button"
 						onclick={nextQuestion}
-						class="w-full shrink-0 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 sm:w-auto"
+						class="w-full shrink-0 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 sm:w-auto"
 					>
 						{currentIndex + 1 < questions.length ? 'Soal Berikutnya →' : 'Lihat Hasil'}
 					</button>

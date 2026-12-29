@@ -28,70 +28,126 @@
 			);
 		});
 	});
+
+	function getSurahStat(surahNumber: number) {
+		return progressStore.state.surahStats[surahNumber];
+	}
+
+	function getSurahAccuracy(surahNumber: number): number | null {
+		const stat = getSurahStat(surahNumber);
+		if (!stat || stat.quizAttempts <= 0) return null;
+		return Math.round((stat.quizCorrect / stat.quizAttempts) * 100);
+	}
 </script>
 
 <div class="mx-auto w-full max-w-5xl space-y-6">
-	<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-		<div class="space-y-1">
+	<!-- Header & Filter Tabs -->
+	<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+		<div class="space-y-1.5">
 			<button
 				type="button"
 				onclick={onBack}
-				class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 transition hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+				class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
 			>
-				<span>&larr;</span>
+				<svg
+					class="h-3.5 w-3.5"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="m15 18-6-6 6-6" />
+				</svg>
 				<span>Kembali</span>
 			</button>
-			<h2
-				class="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-50"
-			>
+			<h2 class="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl dark:text-stone-50">
 				{title}
 			</h2>
-			<p class="text-sm text-stone-600 dark:text-stone-400">{subtitle}</p>
+			<p class="text-xs text-stone-500 sm:text-sm dark:text-stone-400">{subtitle}</p>
 		</div>
 
-		<div class="flex flex-wrap items-center gap-2">
+		<div
+			class="inline-flex self-start rounded-xl border border-stone-200/90 bg-stone-100/80 p-1 dark:border-emerald-900/60 dark:bg-emerald-950/50"
+		>
 			<button
 				type="button"
 				onclick={() => (filter = 'all')}
-				class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition {filter === 'all'
-					? 'bg-emerald-600 text-white shadow-sm'
-					: 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-50 dark:bg-emerald-950/60 dark:text-stone-300 dark:ring-emerald-800/60'}"
+				class="rounded-lg px-3 py-1.5 text-xs font-semibold transition {filter === 'all'
+					? 'bg-white text-stone-900 shadow-xs dark:bg-emerald-900/80 dark:text-stone-50'
+					: 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200'}"
 			>
 				Semua (37)
 			</button>
 			<button
 				type="button"
 				onclick={() => (filter = 'unmemorized')}
-				class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition {filter === 'unmemorized'
-					? 'bg-emerald-600 text-white shadow-sm'
-					: 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-50 dark:bg-emerald-950/60 dark:text-stone-300 dark:ring-emerald-800/60'}"
+				class="rounded-lg px-3 py-1.5 text-xs font-semibold transition {filter === 'unmemorized'
+					? 'bg-white text-stone-900 shadow-xs dark:bg-emerald-900/80 dark:text-stone-50'
+					: 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200'}"
 			>
 				Belum Hafal
 			</button>
 			<button
 				type="button"
 				onclick={() => (filter = 'memorized')}
-				class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition {filter === 'memorized'
-					? 'bg-emerald-600 text-white shadow-sm'
-					: 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-50 dark:bg-emerald-950/60 dark:text-stone-300 dark:ring-emerald-800/60'}"
+				class="rounded-lg px-3 py-1.5 text-xs font-semibold transition {filter === 'memorized'
+					? 'bg-white text-stone-900 shadow-xs dark:bg-emerald-900/80 dark:text-stone-50'
+					: 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200'}"
 			>
 				Sudah Hafal ({progressStore.memorizedCount})
 			</button>
 		</div>
 	</div>
 
+	<!-- Search Input -->
 	<div class="relative">
+		<svg
+			class="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-stone-400 dark:text-stone-500"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<circle cx="11" cy="11" r="8" />
+			<path d="m21 21-4.3-4.3" />
+		</svg>
 		<input
 			type="text"
 			bind:value={searchQuery}
 			placeholder="Cari nomor surat (78 - 114) atau nama Arab..."
-			class="w-full rounded-2xl border-0 bg-white px-4 py-3.5 text-sm text-stone-900 shadow-sm ring-1 ring-stone-200 transition placeholder:text-stone-400 focus:ring-2 focus:ring-emerald-500 dark:bg-emerald-950/50 dark:text-stone-100 dark:ring-emerald-800/60 dark:placeholder:text-stone-500"
+			class="w-full rounded-xl border border-stone-200/90 bg-white py-3 pr-10 pl-11 text-sm text-stone-900 transition placeholder:text-stone-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-emerald-900/70 dark:bg-[#111a16] dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-emerald-500"
 		/>
+		{#if searchQuery}
+			<button
+				type="button"
+				onclick={() => (searchQuery = '')}
+				aria-label="Hapus pencarian"
+				class="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-1 text-stone-400 transition hover:bg-stone-100 hover:text-stone-600 dark:hover:bg-emerald-950 dark:hover:text-stone-300"
+			>
+				<svg
+					class="h-4 w-4"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="M18 6 6 18" />
+					<path d="m6 6 12 12" />
+				</svg>
+			</button>
+		{/if}
 	</div>
 
+	<!-- Surah Grid -->
 	{#if filteredSurahs.length === 0}
 		<div
-			class="rounded-3xl bg-white p-10 text-center ring-1 ring-stone-200 dark:bg-emerald-950/40 dark:ring-emerald-800/50"
+			class="rounded-2xl border border-stone-200/90 bg-white p-12 text-center dark:border-emerald-900/70 dark:bg-[#111a16]"
 		>
 			<p class="text-sm font-medium text-stone-500 dark:text-stone-400">
 				Tidak ada surat yang cocok dengan filter saat ini.
@@ -100,46 +156,54 @@
 	{:else}
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 			{#each filteredSurahs as surah (surah.number)}
-				{@const stat = progressStore.state.surahStats[surah.number]}
-				{@const accuracy =
-					stat && stat.quizAttempts > 0
-						? Math.round((stat.quizCorrect / stat.quizAttempts) * 100)
-						: null}
 				<button
 					type="button"
 					onclick={() => onSelect(surah)}
-					class="group relative flex items-center justify-between gap-3 rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-stone-200/80 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-emerald-400 dark:bg-emerald-950/40 dark:ring-emerald-800/60 dark:hover:ring-emerald-500"
+					class="group relative flex items-center justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition hover:border-emerald-400 hover:shadow-sm dark:border-emerald-900/70 dark:bg-[#111a16] dark:hover:border-emerald-600"
 				>
 					<div class="flex items-center gap-3.5">
 						<div
-							class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-sm font-bold text-emerald-700 ring-1 ring-emerald-200/80 transition group-hover:bg-emerald-600 group-hover:text-white dark:bg-emerald-900/60 dark:text-emerald-300 dark:ring-emerald-700/60"
+							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-xs font-bold text-stone-700 tabular-nums transition group-hover:bg-emerald-600 group-hover:text-white dark:bg-emerald-950 dark:text-emerald-300 dark:group-hover:bg-emerald-600 dark:group-hover:text-white"
 						>
 							{surah.number}
 						</div>
 						<div class="space-y-1">
 							<div class="flex flex-wrap items-center gap-1.5">
 								<span
-									class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold {surah.revelationType ===
+									class="rounded-md px-1.5 py-0.5 text-[10px] font-semibold {surah.revelationType ===
 									'Makkiyah'
-										? 'bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
-										: 'bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300'}"
+										? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/60 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/50'
+										: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200/60 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-800/50'}"
 								>
 									{surah.revelationType}
 								</span>
-								<span class="text-xs font-medium text-stone-500 dark:text-stone-400">
+								<span class="text-xs font-medium text-stone-500 tabular-nums dark:text-stone-400">
 									{surah.numberOfAyahs} Ayat
 								</span>
-								{#if accuracy !== null}
-									<span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-										• {accuracy}%
+								{#if getSurahAccuracy(surah.number) !== null}
+									<span
+										class="text-xs font-semibold text-emerald-600 tabular-nums dark:text-emerald-400"
+									>
+										• {getSurahAccuracy(surah.number)}%
 									</span>
 								{/if}
 							</div>
-							{#if stat?.memorized}
+							{#if getSurahStat(surah.number)?.memorized}
 								<span
 									class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400"
 								>
-									✓ Sudah Hafal
+									<svg
+										class="h-3 w-3"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2.5"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									>
+										<polyline points="20 6 9 17 4 12" />
+									</svg>
+									Sudah Hafal
 								</span>
 							{/if}
 						</div>

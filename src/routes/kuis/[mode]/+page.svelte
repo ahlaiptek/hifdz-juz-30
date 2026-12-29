@@ -60,17 +60,15 @@
 	{/key}
 {:else}
 	<div
-		class="mx-auto max-w-lg rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-200 dark:bg-emerald-950/50 dark:ring-emerald-800/60"
+		class="mx-auto max-w-lg rounded-2xl border border-stone-200/90 bg-white p-8 text-center shadow-xs dark:border-emerald-900/70 dark:bg-[#111a16]"
 	>
-		<h2 class="text-xl font-extrabold text-stone-900 dark:text-stone-50">
-			Mode kuis tidak ditemukan
-		</h2>
-		<p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
+		<h2 class="text-xl font-bold text-stone-900 dark:text-stone-50">Mode kuis tidak ditemukan</h2>
+		<p class="mt-2 text-sm text-stone-500 dark:text-stone-400">
 			Silakan pilih mode kuis yang tersedia dari halaman utama.
 		</p>
 		<a
 			href={resolve('/')}
-			class="mt-5 inline-flex items-center rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+			class="mt-5 inline-flex items-center rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
 		>
 			Kembali ke Beranda
 		</a>
