@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { getSurahByNumber } from '#lib/data/juz30.ts';
 	import { MODE_LABELS } from '#lib/quiz/modes.ts';
+	import { hafalUrutanStore } from '#lib/stores/hafalUrutan.svelte.ts';
 	import { melanjutkanAyatStore } from '#lib/stores/melanjutkanAyat.svelte.ts';
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
 
@@ -10,7 +11,9 @@
 
 	const memorizedPercent = $derived(Math.round((progressStore.memorizedCount / 37) * 100));
 	const hasAnyData = $derived(
-		progressStore.hasAnyData || Object.keys(melanjutkanAyatStore.state.sessionsBySurah).length > 0
+		progressStore.hasAnyData ||
+			Object.keys(melanjutkanAyatStore.state.sessionsBySurah).length > 0 ||
+			hafalUrutanStore.hasAnyData
 	);
 </script>
 
@@ -52,8 +55,8 @@
 		</div>
 	</section>
 
-	<!-- Primary Actions: Murojaah & Kuis Melanjutkan Ayat (Bacakan) -->
-	<section class="grid grid-cols-1 gap-3 md:grid-cols-2">
+	<!-- Primary Actions: Murojaah, Kuis Melanjutkan Ayat, & Proses Menghafal Urutan Surat -->
+	<section class="grid grid-cols-1 gap-3 md:grid-cols-3">
 		<a
 			href={resolve('/murojaah')}
 			class="group flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-amber-50 to-emerald-50 p-4 ring-1 ring-emerald-200/80 transition hover:shadow-md dark:from-emerald-950/70 dark:to-teal-950/70 dark:ring-emerald-800/60"
@@ -98,6 +101,32 @@
 					</div>
 					<p class="text-xs text-stone-600 dark:text-stone-400">
 						Pilih surat, mulai dari ayat 1 atau ayat x, lalu cek jawaban
+					</p>
+				</div>
+			</div>
+			<span
+				class="shrink-0 text-base font-bold text-emerald-700 transition group-hover:translate-x-1 dark:text-emerald-400"
+			>
+				&rarr;
+			</span>
+		</a>
+
+		<a
+			href={resolve('/hafal-urutan')}
+			class="group flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-amber-300/80 transition hover:shadow-md hover:ring-amber-500 dark:bg-emerald-950/40 dark:ring-amber-700/60 dark:hover:ring-amber-500"
+		>
+			<div class="flex items-center gap-3.5">
+				<span
+					class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-2xl dark:bg-amber-900/50"
+				>
+					🧭
+				</span>
+				<div>
+					<h3 class="text-sm font-extrabold text-stone-900 sm:text-base dark:text-stone-50">
+						Proses Menghafal Urutan Surat
+					</h3>
+					<p class="text-xs text-stone-600 dark:text-stone-400">
+						Hafal bertahap per bagian: lihat samar, sambung, & susun acak
 					</p>
 				</div>
 			</div>
@@ -285,6 +314,7 @@
 						onclick={() => {
 							progressStore.resetProgress();
 							melanjutkanAyatStore.resetAll();
+							hafalUrutanStore.resetAll();
 							confirmReset = false;
 							resetDoneMessage = true;
 						}}

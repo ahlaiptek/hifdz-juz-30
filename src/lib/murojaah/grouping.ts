@@ -1,12 +1,6 @@
 import type { Ayah } from '#lib/data/juz30.ts';
 
-export type MurojaahViewMode =
-	| 'list'
-	| 'kanan-kiri'
-	| 'grid'
-	| 'mushaf'
-	| 'acak'
-	| 'kemiripan';
+export type MurojaahViewMode = 'list' | 'kanan-kiri' | 'grid' | 'mushaf' | 'acak' | 'kemiripan';
 
 export interface AyahGroup {
 	index: number;
@@ -55,7 +49,7 @@ export function groupAyahs(ayahs: Ayah[], groupSize: number | null): AyahGroup[]
  */
 export function shuffleAyahs(ayahs: Ayah[], seed: number): Ayah[] {
 	const copy = [...ayahs];
-	let state = (seed >>> 0) || 1;
+	let state = seed >>> 0 || 1;
 	for (let i = copy.length - 1; i > 0; i--) {
 		// Linear congruential generator for reproducible shuffles per seed
 		state = (state * 1664525 + 1013904223) >>> 0;

@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
 	import { melanjutkanAyatStore } from '#lib/stores/melanjutkanAyat.svelte.ts';
+	import { hafalUrutanStore } from '#lib/stores/hafalUrutan.svelte.ts';
 	import { onMount } from 'svelte';
 	import type { LayoutProps } from './$types';
 
@@ -12,6 +13,7 @@
 	onMount(() => {
 		progressStore.init();
 		melanjutkanAyatStore.init();
+		hafalUrutanStore.init();
 	});
 </script>
 

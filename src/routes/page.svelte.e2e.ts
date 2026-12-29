@@ -185,4 +185,47 @@ test.describe('Hifdz Juz 30 App', () => {
 		};
 		expect(parsedProgress.modeStats.melanjutkan_ayat.played).toBe(2);
 	});
+
+	test('can use Proses Menghafal Urutan Surat across all 3 stages and persist in localStorage', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await page.getByText('Proses Menghafal Urutan Surat').click();
+
+		await expect(page).toHaveURL(/\/hafal-urutan$/);
+		await expect(page.getByText('Daftar Urutan (78–82)')).toBeVisible();
+
+		// Stage 1: Toggle Mode Samar and mark first surah mastered
+		await page.getByRole('button', { name: /Mode Samar/ }).click();
+		await expect(page.getByText('Ketuk untuk intip').first()).toBeVisible();
+		await page.getByRole('button', { name: 'Tandai', exact: true }).first().click();
+		await expect(page.getByText('1/37 (3%)')).toBeVisible();
+
+		// Stage 2: Sambung Urutan (78 -> 79)
+		await page.getByRole('button', { name: '2. Sambung Urutan' }).click();
+		await expect(page.getByText('Sebutkan surat berikutnya (ke-79)')).toBeVisible();
+		await page.getByRole('button', { name: 'Munculkan Jawaban' }).click();
+		await expect(page.getByText('Jawaban — Surat ke-79')).toBeVisible();
+		await page.getByRole('button', { name: /Benar \/ Hafal/ }).click();
+		await expect(page.getByText('Sebutkan surat berikutnya (ke-80)')).toBeVisible();
+
+		// Stage 3: Susun Urutan
+		await page.getByRole('button', { name: '3. Susun Urutan' }).click();
+		await expect(page.getByText('Urutan Terpilih (0/5)')).toBeVisible();
+
+		// Reload and verify stage + mastered count persisted in localStorage
+		await page.reload();
+		await expect(page.getByText('Urutan Terpilih (0/5)')).toBeVisible();
+		const stored = await page.evaluate(() =>
+			window.localStorage.getItem('hifdz_juz30_hafal_urutan_v1')
+		);
+		expect(stored).not.toBeNull();
+		const parsed = JSON.parse(stored!) as {
+			stage: string;
+			masteredSurahs: Record<string, boolean>;
+		};
+		expect(parsed.stage).toBe('susun');
+		expect(parsed.masteredSurahs['78']).toBe(true);
+		expect(parsed.masteredSurahs['79']).toBe(true);
+	});
 });

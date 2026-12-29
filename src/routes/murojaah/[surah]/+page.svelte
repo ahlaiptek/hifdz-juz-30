@@ -11,25 +11,20 @@
 {#if surah}
 	<MurojaahReader
 		{surah}
-		onSelectSurah={(s) =>
-			void goto(resolve('/murojaah/[surah]', { surah: String(s.number) }))}
+		onSelectSurah={(s) => void goto(resolve('/murojaah/[surah]', { surah: String(s.number) }))}
 		onStartLanjutan={(s) =>
 			void goto(
 				resolve('/kuis/[mode]/[surah]', { mode: 'lanjutan-ayat', surah: String(s.number) })
 			)}
 		onStartSebelum={(s) =>
-			void goto(
-				resolve('/kuis/[mode]/[surah]', { mode: 'sebelum-ayat', surah: String(s.number) })
-			)}
+			void goto(resolve('/kuis/[mode]/[surah]', { mode: 'sebelum-ayat', surah: String(s.number) }))}
 		onBack={() => void goto(resolve('/murojaah'))}
 	/>
 {:else}
 	<div
 		class="mx-auto max-w-lg rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-200 dark:bg-emerald-950/50 dark:ring-emerald-800/60"
 	>
-		<h2 class="text-xl font-extrabold text-stone-900 dark:text-stone-50">
-			Surat tidak ditemukan
-		</h2>
+		<h2 class="text-xl font-extrabold text-stone-900 dark:text-stone-50">Surat tidak ditemukan</h2>
 		<p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
 			Pilih surat dari daftar Juz 30 (78–114) untuk memulai murojaah.
 		</p>

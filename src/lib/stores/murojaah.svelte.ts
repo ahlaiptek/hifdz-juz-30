@@ -56,9 +56,7 @@ function loadPrefs(): MurojaahPrefsState {
 		return {
 			groupSize,
 			colorfulAyahs:
-				typeof parsed.colorfulAyahs === 'boolean'
-					? parsed.colorfulAyahs
-					: defaults.colorfulAyahs,
+				typeof parsed.colorfulAyahs === 'boolean' ? parsed.colorfulAyahs : defaults.colorfulAyahs,
 			hideMode: typeof parsed.hideMode === 'boolean' ? parsed.hideMode : defaults.hideMode,
 			viewMode,
 			shuffleSeed:

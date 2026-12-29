@@ -38,7 +38,8 @@
 		{
 			row: 'bg-emerald-50/60 border-r-4 border-emerald-500 hover:bg-emerald-50 dark:bg-emerald-950/35 dark:border-emerald-400 dark:hover:bg-emerald-900/30',
 			card: 'bg-emerald-50/70 ring-1 ring-emerald-200/90 border-t-4 border-emerald-500 hover:bg-emerald-50 dark:bg-emerald-950/40 dark:ring-emerald-800/70 dark:border-emerald-400',
-			inline: 'bg-emerald-100/70 hover:bg-emerald-100 dark:bg-emerald-900/40 dark:hover:bg-emerald-900/60',
+			inline:
+				'bg-emerald-100/70 hover:bg-emerald-100 dark:bg-emerald-900/40 dark:hover:bg-emerald-900/60',
 			badge:
 				'bg-emerald-100 text-emerald-800 ring-emerald-300 dark:bg-emerald-900/70 dark:text-emerald-200 dark:ring-emerald-700',
 			text: 'text-emerald-950 dark:text-emerald-100',
@@ -74,7 +75,8 @@
 		{
 			row: 'bg-violet-50/60 border-r-4 border-violet-500 hover:bg-violet-50 dark:bg-violet-950/35 dark:border-violet-400 dark:hover:bg-violet-900/30',
 			card: 'bg-violet-50/70 ring-1 ring-violet-200/90 border-t-4 border-violet-500 hover:bg-violet-50 dark:bg-violet-950/40 dark:ring-violet-800/70 dark:border-violet-400',
-			inline: 'bg-violet-100/70 hover:bg-violet-100 dark:bg-violet-900/40 dark:hover:bg-violet-900/60',
+			inline:
+				'bg-violet-100/70 hover:bg-violet-100 dark:bg-violet-900/40 dark:hover:bg-violet-900/60',
 			badge:
 				'bg-violet-100 text-violet-800 ring-violet-300 dark:bg-violet-900/70 dark:text-violet-200 dark:ring-violet-700',
 			text: 'text-violet-950 dark:text-violet-100',
@@ -92,7 +94,8 @@
 		{
 			row: 'bg-indigo-50/60 border-r-4 border-indigo-500 hover:bg-indigo-50 dark:bg-indigo-950/35 dark:border-indigo-400 dark:hover:bg-indigo-900/30',
 			card: 'bg-indigo-50/70 ring-1 ring-indigo-200/90 border-t-4 border-indigo-500 hover:bg-indigo-50 dark:bg-indigo-950/40 dark:ring-indigo-800/70 dark:border-indigo-400',
-			inline: 'bg-indigo-100/70 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60',
+			inline:
+				'bg-indigo-100/70 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60',
 			badge:
 				'bg-indigo-100 text-indigo-800 ring-indigo-300 dark:bg-indigo-900/70 dark:text-indigo-200 dark:ring-indigo-700',
 			text: 'text-indigo-950 dark:text-indigo-100',
@@ -101,7 +104,8 @@
 		{
 			row: 'bg-orange-50/60 border-r-4 border-orange-500 hover:bg-orange-50 dark:bg-orange-950/35 dark:border-orange-400 dark:hover:bg-orange-900/30',
 			card: 'bg-orange-50/70 ring-1 ring-orange-200/90 border-t-4 border-orange-500 hover:bg-orange-50 dark:bg-orange-950/40 dark:ring-orange-800/70 dark:border-orange-400',
-			inline: 'bg-orange-100/70 hover:bg-orange-100 dark:bg-orange-900/40 dark:hover:bg-orange-900/60',
+			inline:
+				'bg-orange-100/70 hover:bg-orange-100 dark:bg-orange-900/40 dark:hover:bg-orange-900/60',
 			badge:
 				'bg-orange-100 text-orange-800 ring-orange-300 dark:bg-orange-900/70 dark:text-orange-200 dark:ring-orange-700',
 			text: 'text-orange-950 dark:text-orange-100',
@@ -119,7 +123,8 @@
 		{
 			row: 'bg-fuchsia-50/60 border-r-4 border-fuchsia-500 hover:bg-fuchsia-50 dark:bg-fuchsia-950/35 dark:border-fuchsia-400 dark:hover:bg-fuchsia-900/30',
 			card: 'bg-fuchsia-50/70 ring-1 ring-fuchsia-200/90 border-t-4 border-fuchsia-500 hover:bg-fuchsia-50 dark:bg-fuchsia-950/40 dark:ring-fuchsia-800/70 dark:border-fuchsia-400',
-			inline: 'bg-fuchsia-100/70 hover:bg-fuchsia-100 dark:bg-fuchsia-900/40 dark:hover:bg-fuchsia-900/60',
+			inline:
+				'bg-fuchsia-100/70 hover:bg-fuchsia-100 dark:bg-fuchsia-900/40 dark:hover:bg-fuchsia-900/60',
 			badge:
 				'bg-fuchsia-100 text-fuchsia-800 ring-fuchsia-300 dark:bg-fuchsia-900/70 dark:text-fuchsia-200 dark:ring-fuchsia-700',
 			text: 'text-fuchsia-950 dark:text-fuchsia-100',
@@ -258,7 +263,7 @@
 
 	<p
 		class="font-quran flex-1 text-right text-2xl transition sm:text-3xl {getAyahTheme(ayah.number)
-			.text} {hideMode && !revealedAyahs[ayah.number] ? 'select-none blur-md opacity-40' : ''}"
+			.text} {hideMode && !revealedAyahs[ayah.number] ? 'opacity-40 blur-md select-none' : ''}"
 		dir="rtl"
 	>
 		{ayah.text}
@@ -388,9 +393,7 @@
 				class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-3 dark:border-emerald-900/50"
 			>
 				<div class="flex flex-wrap items-center gap-2">
-					<span class="text-xs font-bold text-stone-600 dark:text-stone-300">
-						Bagi Tampilan:
-					</span>
+					<span class="text-xs font-bold text-stone-600 dark:text-stone-300"> Bagi Tampilan: </span>
 					<button
 						type="button"
 						onclick={() => setGrouping(null)}
@@ -507,7 +510,7 @@
 										class="mx-0.5 inline cursor-pointer rounded-lg px-1.5 py-0.5 text-right transition {getAyahTheme(
 											ayah.number
 										).inline} {getAyahTheme(ayah.number).text} {!revealedAyahs[ayah.number]
-											? 'select-none blur-md opacity-40'
+											? 'opacity-40 blur-md select-none'
 											: ''}"
 									>
 										{ayah.text}

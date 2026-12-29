@@ -21,12 +21,8 @@ describe('groupAyahs', () => {
 
 	it('returns a single full group when groupSize is null or non-positive', () => {
 		const ayahs = makeAyahs(7);
-		expect(groupAyahs(ayahs, null)).toEqual([
-			{ index: 0, startAyah: 1, endAyah: 7, ayahs }
-		]);
-		expect(groupAyahs(ayahs, 0)).toEqual([
-			{ index: 0, startAyah: 1, endAyah: 7, ayahs }
-		]);
+		expect(groupAyahs(ayahs, null)).toEqual([{ index: 0, startAyah: 1, endAyah: 7, ayahs }]);
+		expect(groupAyahs(ayahs, 0)).toEqual([{ index: 0, startAyah: 1, endAyah: 7, ayahs }]);
 	});
 
 	it('splits ayahs into equal groups of 5 with remainder in final group', () => {

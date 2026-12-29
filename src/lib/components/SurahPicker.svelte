@@ -41,7 +41,9 @@
 				<span>&larr;</span>
 				<span>Kembali</span>
 			</button>
-			<h2 class="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-50">
+			<h2
+				class="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-50"
+			>
 				{title}
 			</h2>
 			<p class="text-sm text-stone-600 dark:text-stone-400">{subtitle}</p>
