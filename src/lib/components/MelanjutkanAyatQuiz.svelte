@@ -339,65 +339,80 @@
 					</p>
 				</div>
 
-				{#if !session.revealed}
-					<div class="mt-6 flex justify-center">
-						<button
-							type="button"
-							onclick={() => melanjutkanAyatStore.revealAnswer(surah.number)}
-							class="w-full rounded-2xl bg-emerald-600 px-6 py-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700 sm:w-auto sm:min-w-[240px]"
-						>
-							Munculkan Jawaban
-						</button>
-					</div>
-				{:else}
-					<!-- Revealed Answer & Self-Check -->
-					<div class="mt-6 space-y-5 border-t border-stone-200/80 pt-6 dark:border-emerald-800/60">
-						<div
-							class="rounded-2xl bg-emerald-50/80 p-5 text-right ring-1 ring-emerald-200 dark:bg-emerald-900/40 dark:ring-emerald-700/60"
-							dir="rtl"
-						>
-							<p
-								class="mb-2 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300"
-								dir="ltr"
-							>
-								Jawaban — Ayat {targetAyah.number}
-							</p>
-							<p
-								class="font-arabic text-2xl leading-[2.2] text-emerald-950 sm:text-3xl dark:text-emerald-50"
-							>
-								{targetAyah.text}
-								<span
-									class="mr-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-200 text-sm font-bold text-emerald-900 dark:bg-emerald-700 dark:text-emerald-100"
-								>
-									{toArabicDigits(targetAyah.number)}
-								</span>
-							</p>
-						</div>
-
-						<div class="space-y-3 text-center">
-							<p class="text-sm font-extrabold text-stone-900 dark:text-stone-50">
-								Apakah jawaban Anda benar?
-							</p>
-							<div class="grid grid-cols-2 gap-3">
-								<button
-									type="button"
-									onclick={() => handleSelfCheck(false)}
-									class="rounded-2xl bg-rose-50 px-5 py-3.5 text-sm font-extrabold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60 dark:hover:bg-rose-900/60"
-								>
-									✗ Salah
-								</button>
-								<button
-									type="button"
-									onclick={() => handleSelfCheck(true)}
-									class="rounded-2xl bg-emerald-600 px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700"
-								>
-									✓ Benar
-								</button>
-							</div>
-						</div>
-					</div>
-				{/if}
+				<div class="mt-6 flex justify-center">
+					<button
+						type="button"
+						onclick={() => melanjutkanAyatStore.revealAnswer(surah.number)}
+						class="w-full rounded-2xl bg-emerald-600 px-6 py-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700 sm:w-auto sm:min-w-[240px]"
+					>
+						Munculkan Jawaban
+					</button>
+				</div>
 			</div>
 		</div>
+
+		{#if session.revealed}
+			<!-- Answer & Self-Check Popup Modal -->
+			<div
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="melanjutkan-answer-title"
+				class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+			>
+				<div
+					class="animate-pop max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-stone-200 sm:p-8 dark:bg-emerald-950 dark:ring-emerald-800"
+				>
+					<div class="flex items-center justify-between gap-2">
+						<span
+							id="melanjutkan-answer-title"
+							class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200"
+						>
+							Jawaban — Ayat {targetAyah.number}
+						</span>
+						<span class="font-arabic text-base text-stone-500 dark:text-stone-400">
+							{surah.arabicName}
+						</span>
+					</div>
+
+					<div
+						class="mt-4 rounded-2xl bg-emerald-50/80 p-5 text-right ring-1 ring-emerald-200 dark:bg-emerald-900/40 dark:ring-emerald-700/60"
+						dir="rtl"
+					>
+						<p
+							class="font-arabic text-2xl leading-[2.2] text-emerald-950 sm:text-3xl dark:text-emerald-50"
+						>
+							{targetAyah.text}
+							<span
+								class="mr-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-200 text-sm font-bold text-emerald-900 dark:bg-emerald-700 dark:text-emerald-100"
+							>
+								{toArabicDigits(targetAyah.number)}
+							</span>
+						</p>
+					</div>
+
+					<div class="mt-6 space-y-3 text-center">
+						<p class="text-sm font-extrabold text-stone-900 dark:text-stone-50">
+							Apakah jawaban Anda benar?
+						</p>
+						<div class="grid grid-cols-2 gap-3">
+							<button
+								type="button"
+								onclick={() => handleSelfCheck(false)}
+								class="rounded-2xl bg-rose-50 px-5 py-3.5 text-sm font-extrabold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60 dark:hover:bg-rose-900/60"
+							>
+								✗ Salah
+							</button>
+							<button
+								type="button"
+								onclick={() => handleSelfCheck(true)}
+								class="rounded-2xl bg-emerald-600 px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700"
+							>
+								✓ Benar
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		{/if}
 	{/if}
 </div>
