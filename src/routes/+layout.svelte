@@ -3,6 +3,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
+	import { melanjutkanAyatStore } from '#lib/stores/melanjutkanAyat.svelte.ts';
 	import { onMount } from 'svelte';
 	import type { LayoutProps } from './$types';
 
@@ -10,6 +11,7 @@
 
 	onMount(() => {
 		progressStore.init();
+		melanjutkanAyatStore.init();
 	});
 </script>
 
@@ -25,7 +27,7 @@
 		<div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
 			<a href={resolve('/')} class="flex items-center gap-3 text-left">
 				<div
-					class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 font-arabic text-xl font-bold text-white shadow-sm"
+					class="font-arabic flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-xl font-bold text-white shadow-sm"
 				>
 					٣٠
 				</div>

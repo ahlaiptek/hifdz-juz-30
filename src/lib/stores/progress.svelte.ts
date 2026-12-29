@@ -5,7 +5,8 @@ export type QuizMode =
 	| 'jumlah_ayat'
 	| 'makkiyah_madaniyah'
 	| 'lanjutan_ayat'
-	| 'sebelum_ayat';
+	| 'sebelum_ayat'
+	| 'melanjutkan_ayat';
 
 export interface ModeStat {
 	played: number;
@@ -66,7 +67,8 @@ function createDefaultState(): ProgressState {
 			jumlah_ayat: { played: 0, correct: 0, bestAccuracy: 0 },
 			makkiyah_madaniyah: { played: 0, correct: 0, bestAccuracy: 0 },
 			lanjutan_ayat: { played: 0, correct: 0, bestAccuracy: 0 },
-			sebelum_ayat: { played: 0, correct: 0, bestAccuracy: 0 }
+			sebelum_ayat: { played: 0, correct: 0, bestAccuracy: 0 },
+			melanjutkan_ayat: { played: 0, correct: 0, bestAccuracy: 0 }
 		},
 		surahStats,
 		recentSessions: []

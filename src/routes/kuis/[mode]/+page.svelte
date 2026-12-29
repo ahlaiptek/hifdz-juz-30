@@ -38,8 +38,12 @@
 	<SurahPicker
 		title={mode === 'lanjutan_ayat'
 			? 'Pilih Surat — Tebak Lanjutan Ayat'
-			: 'Pilih Surat — Tebak Sebelum Ayat'}
-		subtitle="Pilih salah satu dari 37 surat di Juz 30 untuk memulai kuis"
+			: mode === 'sebelum_ayat'
+				? 'Pilih Surat — Tebak Sebelum Ayat'
+				: 'Pilih Surat — Kuis Melanjutkan Ayat'}
+		subtitle={mode === 'melanjutkan_ayat'
+			? 'Pilih salah satu surat untuk mulai melanjutkan bacaan dari ayat 1 atau ayat tertentu'
+			: 'Pilih salah satu dari 37 surat di Juz 30 untuk memulai kuis'}
 		onSelect={handleSurahSelect}
 		onBack={() => void goto(resolve('/'))}
 	/>

@@ -10,14 +10,15 @@ import {
 import type { QuizMode } from '#lib/stores/progress.svelte.ts';
 
 export type GlobalQuizMode = 'urutan' | 'jumlah_ayat' | 'makkiyah_madaniyah';
-export type SurahQuizMode = 'lanjutan_ayat' | 'sebelum_ayat';
+export type SurahQuizMode = 'lanjutan_ayat' | 'sebelum_ayat' | 'melanjutkan_ayat';
 
 export const MODE_LABELS: Record<QuizMode, string> = {
 	urutan: 'Tebak Urutan Surat',
 	jumlah_ayat: 'Tebak Jumlah Ayat',
 	makkiyah_madaniyah: 'Tebak Makkiyah / Madaniyah',
 	lanjutan_ayat: 'Tebak Lanjutan Ayat',
-	sebelum_ayat: 'Tebak Sebelum Ayat'
+	sebelum_ayat: 'Tebak Sebelum Ayat',
+	melanjutkan_ayat: 'Kuis Melanjutkan Ayat'
 };
 
 export const MODE_SLUGS: Record<QuizMode, string> = {
@@ -25,7 +26,8 @@ export const MODE_SLUGS: Record<QuizMode, string> = {
 	jumlah_ayat: 'jumlah-ayat',
 	makkiyah_madaniyah: 'makkiyah-madaniyah',
 	lanjutan_ayat: 'lanjutan-ayat',
-	sebelum_ayat: 'sebelum-ayat'
+	sebelum_ayat: 'sebelum-ayat',
+	melanjutkan_ayat: 'melanjutkan-ayat'
 };
 
 const SLUG_TO_MODE: Record<string, QuizMode> = {
@@ -37,7 +39,9 @@ const SLUG_TO_MODE: Record<string, QuizMode> = {
 	'lanjutan-ayat': 'lanjutan_ayat',
 	lanjutan_ayat: 'lanjutan_ayat',
 	'sebelum-ayat': 'sebelum_ayat',
-	sebelum_ayat: 'sebelum_ayat'
+	sebelum_ayat: 'sebelum_ayat',
+	'melanjutkan-ayat': 'melanjutkan_ayat',
+	melanjutkan_ayat: 'melanjutkan_ayat'
 };
 
 export function parseQuizModeSlug(slug: string | undefined): QuizMode | null {
@@ -46,7 +50,7 @@ export function parseQuizModeSlug(slug: string | undefined): QuizMode | null {
 }
 
 export function isSurahQuizMode(mode: QuizMode): mode is SurahQuizMode {
-	return mode === 'lanjutan_ayat' || mode === 'sebelum_ayat';
+	return mode === 'lanjutan_ayat' || mode === 'sebelum_ayat' || mode === 'melanjutkan_ayat';
 }
 
 export function createGlobalQuizQuestions(mode: GlobalQuizMode): QuizQuestion[] {
@@ -55,7 +59,10 @@ export function createGlobalQuizQuestions(mode: GlobalQuizMode): QuizQuestion[] 
 	return generateMakkiyahMadaniyahQuestions(10);
 }
 
-export function createSurahQuizQuestions(mode: SurahQuizMode, surah: Surah): QuizQuestion[] {
+export function createSurahQuizQuestions(
+	mode: 'lanjutan_ayat' | 'sebelum_ayat',
+	surah: Surah
+): QuizQuestion[] {
 	return mode === 'lanjutan_ayat'
 		? generateLanjutanAyatQuestions(surah.number, 10)
 		: generateSebelumAyatQuestions(surah.number, 10);

@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import MelanjutkanAyatQuiz from '#lib/components/MelanjutkanAyatQuiz.svelte';
 	import QuizPlayer from '#lib/components/QuizPlayer.svelte';
 	import { getSurahByNumber } from '#lib/data/juz30.ts';
 	import {
@@ -19,12 +20,18 @@
 
 	const questions = $derived.by(() => {
 		void runId;
-		if (!mode || !isSurahQuizMode(mode) || !surah) return [];
+		if (!mode || !isSurahQuizMode(mode) || mode === 'melanjutkan_ayat' || !surah) return [];
 		return createSurahQuizQuestions(mode, surah);
 	});
 </script>
 
-{#if mode && isSurahQuizMode(mode) && surah}
+{#if mode === 'melanjutkan_ayat' && surah}
+	<MelanjutkanAyatQuiz
+		{surah}
+		onChooseAnotherSurah={() => void goto(resolve('/kuis/[mode]', { mode: MODE_SLUGS[mode] }))}
+		onExit={() => void goto(resolve('/'))}
+	/>
+{:else if mode && isSurahQuizMode(mode) && surah}
 	{#key `${mode}-${surah.number}-${runId}`}
 		<QuizPlayer
 			{mode}
@@ -32,8 +39,7 @@
 			surahNumber={surah.number}
 			{questions}
 			onReplay={() => (runId += 1)}
-			onChooseAnotherSurah={() =>
-				void goto(resolve('/kuis/[mode]', { mode: MODE_SLUGS[mode] }))}
+			onChooseAnotherSurah={() => void goto(resolve('/kuis/[mode]', { mode: MODE_SLUGS[mode] }))}
 			onExit={() => void goto(resolve('/'))}
 		/>
 	{/key}
@@ -41,9 +47,7 @@
 	<div
 		class="mx-auto max-w-lg rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-200 dark:bg-emerald-950/50 dark:ring-emerald-800/60"
 	>
-		<h2 class="text-xl font-extrabold text-stone-900 dark:text-stone-50">
-			Kuis tidak ditemukan
-		</h2>
+		<h2 class="text-xl font-extrabold text-stone-900 dark:text-stone-50">Kuis tidak ditemukan</h2>
 		<p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
 			Mode kuis atau nomor surat tidak valid.
 		</p>

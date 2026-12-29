@@ -10,6 +10,7 @@ test.describe('Hifdz Juz 30 App', () => {
 		await expect(page.getByText('3. Tebak Makkiyah / Madaniyah')).toBeVisible();
 		await expect(page.getByText('4. Tebak Lanjutan Ayat x di Surat x')).toBeVisible();
 		await expect(page.getByText('5. Tebak Sebelum Ayat x di Surat x')).toBeVisible();
+		await expect(page.getByText('Kuis Melanjutkan Ayat (Bacakan)')).toBeVisible();
 		await expect(page.getByText('Murojaah & Baca Mushaf Juz 30')).toBeVisible();
 	});
 
@@ -125,5 +126,63 @@ test.describe('Hifdz Juz 30 App', () => {
 		await page.getByRole('button', { name: 'Daftar', exact: true }).click();
 		await page.getByLabel('Jumlah ayat per bagian').fill('7');
 		await expect(page.getByText('Bagian 1 • Ayat 1–7')).toBeVisible();
+	});
+
+	test('can play Kuis Melanjutkan Ayat from ayah 1 or ayah x and persist state in localStorage', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await page.getByText('Kuis Melanjutkan Ayat (Bacakan)').click();
+
+		await expect(page).toHaveURL(/\/kuis\/melanjutkan-ayat$/);
+		await expect(page.getByText('Pilih Surat — Kuis Melanjutkan Ayat')).toBeVisible();
+
+		// Select An-Nas (114, 6 ayahs)
+		await page.getByText('114', { exact: true }).first().click();
+		await expect(page).toHaveURL(/\/kuis\/melanjutkan-ayat\/114$/);
+
+		// Start from ayah 4 directly
+		await page.getByLabel(/Langsung Mulai dari Ayat X/).fill('4');
+		await page.getByRole('button', { name: 'Mulai dari Ayat 4' }).click();
+
+		await expect(page.getByText('Bacakan ayat selanjutnya (Ayat 5)')).toBeVisible();
+		await page.getByRole('button', { name: 'Munculkan Jawaban' }).click();
+
+		await expect(page.getByText('Jawaban — Ayat 5')).toBeVisible();
+		await expect(page.getByText('Apakah jawaban Anda benar?')).toBeVisible();
+
+		// Reload mid-question and verify revealed state & current ayah are preserved
+		await page.reload();
+		await expect(page.getByText('Jawaban — Ayat 5')).toBeVisible();
+		await expect(page.getByText('Apakah jawaban Anda benar?')).toBeVisible();
+
+		// Mark correct -> advances to Ayat 6
+		await page.getByRole('button', { name: /Benar/ }).click();
+		await expect(page.getByText('Bacakan ayat selanjutnya (Ayat 6)')).toBeVisible();
+
+		// Reveal and mark wrong -> finishes quiz
+		await page.getByRole('button', { name: 'Munculkan Jawaban' }).click();
+		await page.getByRole('button', { name: /Salah/ }).click();
+		await expect(page.getByText('1/2')).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Ulangi dari Ayat 4' })).toBeVisible();
+
+		// Verify localStorage persistence
+		const storedMelanjutkan = await page.evaluate(() =>
+			window.localStorage.getItem('hifdz_juz30_melanjutkan_ayat_v1')
+		);
+		expect(storedMelanjutkan).not.toBeNull();
+		const parsedMelanjutkan = JSON.parse(storedMelanjutkan!) as {
+			sessionsBySurah: Record<string, { finished: boolean; score: number }>;
+		};
+		expect(parsedMelanjutkan.sessionsBySurah['114'].finished).toBe(true);
+		expect(parsedMelanjutkan.sessionsBySurah['114'].score).toBe(1);
+
+		const storedProgress = await page.evaluate(() =>
+			window.localStorage.getItem('hifdz_juz30_progress_v1')
+		);
+		const parsedProgress = JSON.parse(storedProgress!) as {
+			modeStats: { melanjutkan_ayat: { played: number } };
+		};
+		expect(parsedProgress.modeStats.melanjutkan_ayat.played).toBe(2);
 	});
 });
