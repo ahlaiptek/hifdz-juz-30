@@ -261,19 +261,46 @@
 				</p>
 			</div>
 
-			<button
-				type="button"
-				disabled={!hasAnyData}
-				onclick={() => {
-					confirmReset = true;
-					resetDoneMessage = false;
-				}}
-				class="shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition {hasAnyData
-					? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60 dark:hover:bg-rose-900/60'
-					: 'cursor-not-allowed bg-stone-100 text-stone-400 dark:bg-emerald-950/30 dark:text-stone-600'}"
-			>
-				🗑️ Reset Semua Data
-			</button>
+			{#if !confirmReset}
+				<button
+					type="button"
+					disabled={!hasAnyData}
+					onclick={() => {
+						confirmReset = true;
+						resetDoneMessage = false;
+					}}
+					class="shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition {hasAnyData
+						? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60 dark:hover:bg-rose-900/60'
+						: 'cursor-not-allowed bg-stone-100 text-stone-400 dark:bg-emerald-950/30 dark:text-stone-600'}"
+				>
+					🗑️ Reset Semua Data
+				</button>
+			{:else}
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="text-xs font-medium text-rose-600 dark:text-rose-400">
+						Hapus semua progres, XP & hafalan?
+					</span>
+					<button
+						type="button"
+						onclick={() => {
+							progressStore.resetProgress();
+							melanjutkanAyatStore.resetAll();
+							confirmReset = false;
+							resetDoneMessage = true;
+						}}
+						class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-rose-700"
+					>
+						Ya, Reset Semua
+					</button>
+					<button
+						type="button"
+						onclick={() => (confirmReset = false)}
+						class="rounded-xl bg-stone-200 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-stone-300 dark:bg-emerald-900/60 dark:text-stone-200"
+					>
+						Batal
+					</button>
+				</div>
+			{/if}
 		</div>
 
 		{#if resetDoneMessage}
@@ -311,52 +338,3 @@
 		{/if}
 	</section>
 </div>
-
-{#if confirmReset}
-	<div
-		role="dialog"
-		aria-modal="true"
-		aria-labelledby="reset-confirm-title"
-		class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-	>
-		<div
-			class="animate-pop w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl ring-1 ring-stone-200 dark:bg-emerald-950 dark:ring-emerald-800"
-		>
-			<div
-				class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-2xl dark:bg-rose-950/70"
-			>
-				🗑️
-			</div>
-			<h4
-				id="reset-confirm-title"
-				class="text-base font-extrabold text-stone-900 dark:text-stone-50"
-			>
-				Hapus semua progres, XP & hafalan?
-			</h4>
-			<p class="mt-1.5 text-xs text-stone-500 dark:text-stone-400">
-				Semua data kuis, streak, dan status surat hafal di browser ini akan dihapus permanen.
-			</p>
-			<div class="mt-5 grid grid-cols-2 gap-2.5">
-				<button
-					type="button"
-					onclick={() => (confirmReset = false)}
-					class="rounded-2xl bg-stone-100 px-4 py-2.5 text-xs font-bold text-stone-700 transition hover:bg-stone-200 dark:bg-emerald-900/60 dark:text-stone-200"
-				>
-					Batal
-				</button>
-				<button
-					type="button"
-					onclick={() => {
-						progressStore.resetProgress();
-						melanjutkanAyatStore.resetAll();
-						confirmReset = false;
-						resetDoneMessage = true;
-					}}
-					class="rounded-2xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-rose-700"
-				>
-					Ya, Reset Semua
-				</button>
-			</div>
-		</div>
-	</div>
-{/if}

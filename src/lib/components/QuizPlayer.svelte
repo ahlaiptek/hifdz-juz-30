@@ -158,15 +158,13 @@
 	{:else if currentQuestion}
 		<!-- Top Progress Bar -->
 		<div class="mb-5 flex items-center justify-between gap-4">
-			{#if !isAnswered}
-				<button
-					type="button"
-					onclick={onExit}
-					class="rounded-xl px-3 py-1.5 text-xs font-semibold text-stone-600 ring-1 ring-stone-200 transition hover:bg-white dark:text-stone-300 dark:ring-emerald-800/60 dark:hover:bg-emerald-950/60"
-				>
-					&larr; Keluar
-				</button>
-			{/if}
+			<button
+				type="button"
+				onclick={onExit}
+				class="rounded-xl px-3 py-1.5 text-xs font-semibold text-stone-600 ring-1 ring-stone-200 transition hover:bg-white dark:text-stone-300 dark:ring-emerald-800/60 dark:hover:bg-emerald-950/60"
+			>
+				&larr; Keluar
+			</button>
 
 			<div class="flex flex-1 items-center gap-3">
 				<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-stone-200 dark:bg-emerald-950">
@@ -285,59 +283,33 @@
 				{/each}
 			</div>
 
-			<!-- Feedback Popup Modal -->
+			<!-- Feedback Banner -->
 			{#if isAnswered}
 				<div
-					role="dialog"
-					aria-modal="true"
-					class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+					class="animate-pop mt-5 flex flex-col items-start justify-between gap-4 rounded-2xl p-4 sm:flex-row sm:items-center {isCorrect
+						? 'bg-emerald-50 ring-1 ring-emerald-200 dark:bg-emerald-900/40 dark:ring-emerald-700/60'
+						: 'bg-rose-50 ring-1 ring-rose-200 dark:bg-rose-950/50 dark:ring-rose-800/60'}"
 				>
-					<div
-						class="animate-pop w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl ring-1 ring-stone-200 sm:p-7 dark:bg-emerald-950 dark:ring-emerald-800"
-					>
-						<div
-							class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full text-2xl {isCorrect
-								? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/70 dark:text-emerald-300'
-								: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'}"
-						>
-							{isCorrect ? '✓' : '✕'}
-						</div>
+					<div class="space-y-1">
 						<p
-							class="text-lg font-extrabold {isCorrect
+							class="text-sm font-bold {isCorrect
 								? 'text-emerald-800 dark:text-emerald-300'
 								: 'text-rose-800 dark:text-rose-300'}"
 						>
 							{isCorrect ? 'Jawaban Benar! (+XP)' : 'Kurang Tepat'}
 						</p>
-						<p class="mt-1.5 text-xs text-stone-600 dark:text-stone-300">
+						<p class="text-xs text-stone-600 dark:text-stone-300">
 							{currentQuestion.explanationLabel}
 						</p>
-						{#if currentQuestion.explanationArabic}
-							<p
-								class="font-arabic mt-3 rounded-2xl bg-stone-50 p-3 text-xl text-stone-900 dark:bg-emerald-900/40 dark:text-stone-100"
-								dir="rtl"
-							>
-								{currentQuestion.explanationArabic}
-							</p>
-						{/if}
-
-						<div class="mt-5 flex gap-3">
-							<button
-								type="button"
-								onclick={onExit}
-								class="rounded-2xl bg-stone-100 px-4 py-3.5 text-sm font-bold text-stone-700 transition hover:bg-stone-200 dark:bg-emerald-900/60 dark:text-stone-200 dark:hover:bg-emerald-900"
-							>
-								Keluar
-							</button>
-							<button
-								type="button"
-								onclick={nextQuestion}
-								class="flex-1 rounded-2xl bg-emerald-600 px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700"
-							>
-								{currentIndex + 1 < questions.length ? 'Soal Berikutnya →' : 'Lihat Hasil'}
-							</button>
-						</div>
 					</div>
+
+					<button
+						type="button"
+						onclick={nextQuestion}
+						class="w-full shrink-0 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 sm:w-auto"
+					>
+						{currentIndex + 1 < questions.length ? 'Soal Berikutnya →' : 'Lihat Hasil'}
+					</button>
 				</div>
 			{/if}
 		</div>
