@@ -2,11 +2,13 @@
 	import { onMount } from 'svelte';
 	import {
 		BISMILLAH,
-		JUZ_30_SURAHS,
+		getSurahsByJuz,
 		toArabicDigits,
 		type Ayah,
-		type Surah
-	} from '#lib/data/juz30.ts';
+		type Surah,
+		type SurahInJuz
+	} from '#lib/data/index.ts';
+	import { juzStore } from '#lib/stores/juz.svelte.ts';
 	import {
 		groupAyahs,
 		groupAyahsByOpeningSimilarity,
@@ -18,7 +20,7 @@
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
 
 	interface Props {
-		surah: Surah;
+		surah: Surah | SurahInJuz;
 		onSelectSurah: (surah: Surah) => void;
 		onStartLanjutan: (surah: Surah) => void;
 		onStartSebelum: (surah: Surah) => void;
@@ -171,9 +173,18 @@
 	const viewMode = $derived(murojaahPrefsStore.state.viewMode);
 	const shuffleSeed = $derived(murojaahPrefsStore.state.shuffleSeed);
 
+	const activeJuzSurahs = $derived(
+		getSurahsByJuz('juzNumber' in surah ? surah.juzNumber : juzStore.activeJuz)
+	);
+	const showBismillahHeader = $derived(
+		surah.number !== 1 &&
+			surah.number !== 9 &&
+			(!('startAyah' in surah) || surah.startAyah === 1)
+	);
+
 	const stat = $derived(progressStore.state.surahStats[surah.number]);
-	const prevSurah = $derived(JUZ_30_SURAHS.find((s) => s.number === surah.number - 1));
-	const nextSurah = $derived(JUZ_30_SURAHS.find((s) => s.number === surah.number + 1));
+	const prevSurah = $derived(activeJuzSurahs.find((s) => s.number === surah.number - 1));
+	const nextSurah = $derived(activeJuzSurahs.find((s) => s.number === surah.number + 1));
 
 	const ayahGroups = $derived.by<AyahGroup[]>(() => {
 		if (viewMode === 'kemiripan') {
@@ -408,9 +419,11 @@
 		<h2 class="font-arabic mt-1 text-4xl font-bold sm:text-5xl" dir="rtl">
 			{surah.arabicName}
 		</h2>
-		<p class="font-quran mt-4 text-2xl text-emerald-100/95 sm:text-3xl" dir="rtl">
-			{BISMILLAH}
-		</p>
+		{#if showBismillahHeader}
+			<p class="font-quran mt-4 text-2xl text-emerald-100/95 sm:text-3xl" dir="rtl">
+				{BISMILLAH}
+			</p>
+		{/if}
 
 		<div class="mt-6 flex flex-wrap justify-center gap-2.5">
 			<button

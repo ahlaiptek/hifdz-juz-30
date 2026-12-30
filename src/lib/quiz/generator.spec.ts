@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JUZ_30_SURAHS } from '#lib/data/juz30.ts';
+import { JUZ_01_SURAHS, JUZ_30_SURAHS } from '#lib/data/index.ts';
 import {
 	generateJumlahAyatQuestions,
 	generateLanjutanAyatQuestions,
@@ -8,11 +8,21 @@ import {
 	generateUrutanQuestions
 } from './generator';
 
-describe('Juz 30 dataset', () => {
-	it('contains all 37 surahs from 78 to 114', () => {
+describe('Datasets', () => {
+	it('contains all 37 surahs from 78 to 114 in Juz 30', () => {
 		expect(JUZ_30_SURAHS).toHaveLength(37);
 		expect(JUZ_30_SURAHS[0].number).toBe(78);
 		expect(JUZ_30_SURAHS[36].number).toBe(114);
+	});
+
+	it('contains Al-Fatihah (1-7) and Al-Baqarah (1-141) in Juz 1', () => {
+		expect(JUZ_01_SURAHS).toHaveLength(2);
+		expect(JUZ_01_SURAHS[0].number).toBe(1);
+		expect(JUZ_01_SURAHS[0].numberOfAyahs).toBe(7);
+		expect(JUZ_01_SURAHS[1].number).toBe(2);
+		expect(JUZ_01_SURAHS[1].numberOfAyahs).toBe(141);
+		expect(JUZ_01_SURAHS[1].ayahs[0].number).toBe(1);
+		expect(JUZ_01_SURAHS[1].ayahs[140].number).toBe(141);
 	});
 });
 
@@ -78,5 +88,20 @@ describe('Quiz generators', () => {
 			expect(q.options).toHaveLength(4);
 			expect(q.options.some((o) => o.id === q.correctOptionId)).toBe(true);
 		}
+	});
+
+	it('generates Juz 1 global and surah questions cleanly', () => {
+		const urutanJuz1 = generateUrutanQuestions(10, 1);
+		expect(urutanJuz1).toHaveLength(2);
+		for (const q of urutanJuz1) {
+			expect(q.options).toHaveLength(4);
+			expect(q.options.some((o) => o.id === q.correctOptionId)).toBe(true);
+		}
+
+		const lanjutanFatihah = generateLanjutanAyatQuestions(1, 10, 1);
+		expect(lanjutanFatihah).toHaveLength(6);
+
+		const lanjutanBaqarah = generateLanjutanAyatQuestions(2, 10, 1);
+		expect(lanjutanBaqarah).toHaveLength(10);
 	});
 });

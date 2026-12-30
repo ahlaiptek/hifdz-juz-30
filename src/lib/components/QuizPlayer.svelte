@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { toArabicDigits } from '#lib/data/juz30.ts';
+	import { toArabicDigits } from '#lib/data/index.ts';
 	import type { QuizQuestion } from '#lib/quiz/generator.ts';
 	import { progressStore, type QuizMode } from '#lib/stores/progress.svelte.ts';
 

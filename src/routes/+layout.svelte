@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
+	import { juzStore } from '#lib/stores/juz.svelte.ts';
 	import { melanjutkanAyatStore } from '#lib/stores/melanjutkanAyat.svelte.ts';
 	import { hafalUrutanStore } from '#lib/stores/hafalUrutan.svelte.ts';
 	import { onMount } from 'svelte';
@@ -14,6 +15,7 @@
 	const pathname = $derived(page.url.pathname);
 
 	onMount(() => {
+		juzStore.init();
 		progressStore.init();
 		melanjutkanAyatStore.init();
 		hafalUrutanStore.init();
@@ -76,10 +78,10 @@
 					<h1
 						class="text-[15px] font-bold tracking-tight text-stone-900 sm:text-base dark:text-stone-50"
 					>
-						Hifdz Juz 30
+						Hifdz Al-Qur'an
 					</h1>
 					<p class="font-arabic mt-1 text-[11px] text-emerald-700/90 dark:text-emerald-400/90">
-						حِفْظُ وَمُرَاجَعَةُ جُزْءِ عَمَّ
+						حِفْظُ وَمُرَاجَعَةُ الْقُرْآنِ
 					</p>
 				</div>
 			</a>
@@ -266,7 +268,7 @@
 		<div
 			class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 text-xs text-stone-500 sm:flex-row sm:px-6 dark:text-stone-500"
 		>
-			<p>Hifdz Juz 30 — Murojaah &amp; Latihan Hafalan Al-Qur'an</p>
+			<p>Hifdz Al-Qur'an — Murojaah &amp; Latihan Hafalan Al-Qur'an</p>
 			<p>Progres tersimpan otomatis di perangkat Anda</p>
 		</div>
 	</footer>

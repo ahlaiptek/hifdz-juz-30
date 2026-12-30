@@ -1,4 +1,4 @@
-import type { Surah } from '#lib/data/juz30.ts';
+import type { Surah } from '#lib/data/index.ts';
 import {
 	generateJumlahAyatQuestions,
 	generateLanjutanAyatQuestions,
@@ -53,17 +53,18 @@ export function isSurahQuizMode(mode: QuizMode): mode is SurahQuizMode {
 	return mode === 'lanjutan_ayat' || mode === 'sebelum_ayat' || mode === 'melanjutkan_ayat';
 }
 
-export function createGlobalQuizQuestions(mode: GlobalQuizMode): QuizQuestion[] {
-	if (mode === 'urutan') return generateUrutanQuestions(10);
-	if (mode === 'jumlah_ayat') return generateJumlahAyatQuestions(10);
-	return generateMakkiyahMadaniyahQuestions(10);
+export function createGlobalQuizQuestions(mode: GlobalQuizMode, juzNumber = 30): QuizQuestion[] {
+	if (mode === 'urutan') return generateUrutanQuestions(10, juzNumber);
+	if (mode === 'jumlah_ayat') return generateJumlahAyatQuestions(10, juzNumber);
+	return generateMakkiyahMadaniyahQuestions(10, juzNumber);
 }
 
 export function createSurahQuizQuestions(
 	mode: 'lanjutan_ayat' | 'sebelum_ayat',
-	surah: Surah
+	surah: Surah,
+	juzNumber?: number
 ): QuizQuestion[] {
 	return mode === 'lanjutan_ayat'
-		? generateLanjutanAyatQuestions(surah.number, 10)
-		: generateSebelumAyatQuestions(surah.number, 10);
+		? generateLanjutanAyatQuestions(surah.number, 10, juzNumber)
+		: generateSebelumAyatQuestions(surah.number, 10, juzNumber);
 }

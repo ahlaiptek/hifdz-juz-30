@@ -1,0 +1,34 @@
+import type { Surah } from '../types.ts';
+
+export const SURAH_109: Surah = {
+	"number": 109,
+	"arabicName": "سُورَةُ الكَافِرُونَ",
+	"numberOfAyahs": 6,
+	"revelationType": "Makkiyah",
+	"ayahs": [
+		{
+			"number": 1,
+			"text": "قُلْ يَٰٓأَيُّهَا ٱلْكَٰفِرُونَ"
+		},
+		{
+			"number": 2,
+			"text": "لَآ أَعْبُدُ مَا تَعْبُدُونَ"
+		},
+		{
+			"number": 3,
+			"text": "وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ"
+		},
+		{
+			"number": 4,
+			"text": "وَلَآ أَنَا۠ عَابِدٌۭ مَّا عَبَدتُّمْ"
+		},
+		{
+			"number": 5,
+			"text": "وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ"
+		},
+		{
+			"number": 6,
+			"text": "لَكُمْ دِينُكُمْ وَلِىَ دِينِ"
+		}
+	]
+};

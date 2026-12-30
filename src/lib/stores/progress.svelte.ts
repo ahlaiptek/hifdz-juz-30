@@ -1,4 +1,4 @@
-import { JUZ_30_SURAHS } from '#lib/data/juz30.ts';
+import { ALL_AVAILABLE_SURAHS, getSurahsByJuz } from '#lib/data/index.ts';
 
 export type QuizMode =
 	| 'urutan'
@@ -46,7 +46,7 @@ const STORAGE_KEY = 'hifdz_juz30_progress_v1';
 
 function createDefaultState(): ProgressState {
 	const surahStats: Record<number, SurahStat> = {};
-	for (const s of JUZ_30_SURAHS) {
+	for (const s of ALL_AVAILABLE_SURAHS) {
 		surahStats[s.number] = {
 			memorized: false,
 			quizCorrect: 0,
@@ -205,6 +205,11 @@ class ProgressStore {
 			this.memorizedCount > 0 ||
 			this.state.recentSessions.length > 0
 		);
+	}
+
+	getMemorizedCountForJuz(juzNumber: number): number {
+		const surahs = getSurahsByJuz(juzNumber);
+		return surahs.filter((s) => this.state.surahStats[s.number]?.memorized).length;
 	}
 
 	get memorizedCount(): number {

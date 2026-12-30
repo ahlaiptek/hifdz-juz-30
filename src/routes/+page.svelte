@@ -1,15 +1,21 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { getSurahByNumber } from '#lib/data/juz30.ts';
+	import { AVAILABLE_JUZ_LIST, getSurahByNumber } from '#lib/data/index.ts';
 	import { MODE_LABELS } from '#lib/quiz/modes.ts';
 	import { hafalUrutanStore } from '#lib/stores/hafalUrutan.svelte.ts';
+	import { juzStore } from '#lib/stores/juz.svelte.ts';
 	import { melanjutkanAyatStore } from '#lib/stores/melanjutkanAyat.svelte.ts';
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
 
 	let confirmReset = $state(false);
 	let resetDoneMessage = $state(false);
 
-	const memorizedPercent = $derived(Math.round((progressStore.memorizedCount / 37) * 100));
+	const activeMeta = $derived(juzStore.meta);
+	const activeSurahs = $derived(juzStore.surahs);
+	const memorizedInJuz = $derived(progressStore.getMemorizedCountForJuz(juzStore.activeJuz));
+	const memorizedPercent = $derived(
+		activeSurahs.length > 0 ? Math.round((memorizedInJuz / activeSurahs.length) * 100) : 0
+	);
 	const hasAnyData = $derived(
 		progressStore.hasAnyData ||
 			Object.keys(melanjutkanAyatStore.state.sessionsBySurah).length > 0 ||
@@ -21,7 +27,7 @@
 			slug: 'urutan',
 			num: '01',
 			title: '1. Tebak Urutan Surat',
-			desc: 'Uji ketepatan posisi surat dalam Juz 30',
+			desc: 'Uji ketepatan posisi surat dalam juz yang dipilih',
 			best: () => progressStore.state.modeStats.urutan.bestAccuracy,
 			badge: null
 		},
@@ -29,7 +35,7 @@
 			slug: 'jumlah-ayat',
 			num: '02',
 			title: '2. Tebak Jumlah Ayat',
-			desc: 'Hafalkan jumlah ayat setiap surat (78–114)',
+			desc: 'Hafalkan jumlah ayat setiap surat pada juz aktif',
 			best: () => progressStore.state.modeStats.jumlah_ayat.bestAccuracy,
 			badge: null
 		},
@@ -71,15 +77,29 @@
 
 		<div class="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
 			<div class="max-w-xl space-y-2.5">
+				<div class="flex flex-wrap items-center gap-2">
+					{#each AVAILABLE_JUZ_LIST as juz (juz.number)}
+						<button
+							type="button"
+							onclick={() => juzStore.setActiveJuz(juz.number)}
+							class="rounded-full border px-3 py-1 text-[11px] font-semibold transition {juzStore.activeJuz ===
+							juz.number
+								? 'border-emerald-300/60 bg-emerald-400/20 text-white'
+								: 'border-white/15 bg-white/5 text-emerald-100/75 hover:bg-white/10 hover:text-white'}"
+						>
+							{juz.title}
+						</button>
+					{/each}
+				</div>
 				<div
 					class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-emerald-100"
 				>
-					<span>Surat 78 (النَّبَإِ) — 114 (النَّاسِ)</span>
+					<span>{activeMeta.subtitle}</span>
 					<span class="text-emerald-300/60">•</span>
 					<span>Tanpa Terjemah</span>
 				</div>
 				<h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-					Latih &amp; Murojaah Hafalan Juz 30
+					Latih &amp; Murojaah Hafalan {activeMeta.title}
 				</h2>
 				<p class="text-xs leading-relaxed text-emerald-100/80 sm:text-sm">
 					Fokus pada kelancaran bacaan mushaf, ketepatan urutan surat, dan sambung ayat secara
@@ -90,7 +110,7 @@
 					<div class="mb-1.5 flex items-center justify-between text-[11px] text-emerald-200/90">
 						<span>Progres Hafalan Keseluruhan</span>
 						<span class="font-semibold tabular-nums">
-							{progressStore.memorizedCount} / 37 Surat ({memorizedPercent}%)
+							{memorizedInJuz} / {activeSurahs.length} Surat ({memorizedPercent}%)
 						</span>
 					</div>
 					<div class="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
@@ -175,10 +195,10 @@
 					</div>
 					<div>
 						<h4 class="text-sm font-bold text-stone-900 sm:text-base dark:text-stone-50">
-							Murojaah &amp; Baca Mushaf Juz 30
+							Murojaah &amp; Baca Mushaf {activeMeta.title}
 						</h4>
 						<p class="mt-1 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
-							Baca 37 surat, mode samar, &amp; tandai hafalan
+							Baca {activeSurahs.length} surat, mode samar, &amp; tandai hafalan
 						</p>
 					</div>
 				</div>

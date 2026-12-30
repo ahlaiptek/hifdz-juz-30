@@ -1,4 +1,4 @@
-import type { Surah } from '#lib/data/juz30.ts';
+import type { Surah } from '#lib/data/index.ts';
 
 export type UrutanDirection = 'maju' | 'mundur';
 export type UrutanStage = 'hafalkan' | 'sambung' | 'susun';

@@ -1,8 +1,15 @@
-# حِفْظُ جُزْءِ عَمَّ — Hifdz Juz 30
+# حِفْظُ الْقُرْآنِ — Hifdz Al-Qur'an
 
-Aplikasi web interaktif untuk membantu proses menghafal, murojaah, dan kuis Al-Qur'an **Juz 30 (Surat 78 An-Naba hingga 114 An-Nas)** secara langsung dengan teks Arab Uthmani **tanpa terjemah sama sekali**.
+Aplikasi web interaktif untuk membantu proses menghafal, murojaah, dan kuis Al-Qur'an multi-juz (saat ini tersedia **Juz 1** dan **Juz 30**, siap dikembangkan ke seluruh 30 juz) secara langsung dengan teks Arab Uthmani **tanpa terjemah sama sekali**.
 
 Seluruh progres latihan disimpan secara lokal di browser menggunakan `localStorage` tanpa perlu login.
+
+## Struktur Data Tersebar
+
+Data mushaf dipisah per surat dan per juz agar ringan diproses:
+- `src/lib/data/surahs/001.ts`, `002.ts`, `078.ts`–`114.ts`: data ayat per surat.
+- `src/lib/data/juz/juz01.ts`, `juz30.ts`: definisi segmen ayat untuk masing-masing juz.
+- `src/lib/data/juz/index.ts`: registry seluruh juz yang tersedia.
 
 ## Fitur Utama
 

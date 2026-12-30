@@ -1,4 +1,4 @@
-import type { Ayah } from '#lib/data/juz30.ts';
+import type { Ayah } from '#lib/data/index.ts';
 
 export type MurojaahViewMode = 'list' | 'kanan-kiri' | 'grid' | 'mushaf' | 'acak' | 'kemiripan';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { toArabicDigits, type Surah } from '#lib/data/juz30.ts';
+	import { toArabicDigits, type Surah } from '#lib/data/index.ts';
 	import { melanjutkanAyatStore } from '#lib/stores/melanjutkanAyat.svelte.ts';
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
 	import { onMount } from 'svelte';

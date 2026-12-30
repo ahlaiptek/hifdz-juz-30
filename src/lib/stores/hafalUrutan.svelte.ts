@@ -82,7 +82,7 @@ class HafalUrutanStore {
 	}
 
 	setGroupSize(size: number | null) {
-		this.state.groupSize = size === null ? null : Math.min(37, Math.max(1, Math.floor(size)));
+		this.state.groupSize = size === null ? null : Math.max(1, Math.floor(size));
 		this.state.selectedGroupIndex = 0;
 		this.persist();
 	}

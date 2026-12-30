@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Hifdz Juz 30 App', () => {
+test.describe('Hifdz Al-Quran App', () => {
 	test('renders all 5 quiz modes and murojaah on home page', async ({ page }) => {
 		await page.goto('/');
 
-		await expect(page.getByRole('heading', { name: 'Hifdz Juz 30' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: "Hifdz Al-Qur'an" })).toBeVisible();
 		await expect(page.getByText('1. Tebak Urutan Surat')).toBeVisible();
 		await expect(page.getByText('2. Tebak Jumlah Ayat')).toBeVisible();
 		await expect(page.getByText('3. Tebak Makkiyah / Madaniyah')).toBeVisible();
@@ -12,6 +12,19 @@ test.describe('Hifdz Juz 30 App', () => {
 		await expect(page.getByText('5. Tebak Sebelum Ayat x di Surat x')).toBeVisible();
 		await expect(page.getByText('Kuis Melanjutkan Ayat (Bacakan)')).toBeVisible();
 		await expect(page.getByText('Murojaah & Baca Mushaf Juz 30')).toBeVisible();
+	});
+
+	test('can switch to Juz 1 and open Al-Fatihah murojaah', async ({ page }) => {
+		await page.goto('/');
+		await page.getByRole('button', { name: 'Juz 1' }).click();
+		await expect(page.getByText('Murojaah & Baca Mushaf Juz 1')).toBeVisible();
+		await expect(page.getByText('Al-Fatihah (1) — Al-Baqarah (2: 1–141)')).toBeVisible();
+
+		await page.getByText('Murojaah & Baca Mushaf Juz 1').click();
+		await expect(page).toHaveURL(/\/murojaah$/);
+		await page.getByText('1', { exact: true }).first().click();
+		await expect(page).toHaveURL(/\/murojaah\/1$/);
+		await expect(page.getByText('سُورَةُ ٱلْفَاتِحَةِ')).toBeVisible();
 	});
 
 	test('can play Tebak Urutan Surat and persist progress in localStorage', async ({ page }) => {

@@ -4,7 +4,8 @@
 	import { page } from '$app/state';
 	import QuizPlayer from '#lib/components/QuizPlayer.svelte';
 	import SurahPicker from '#lib/components/SurahPicker.svelte';
-	import type { Surah } from '#lib/data/juz30.ts';
+	import type { Surah } from '#lib/data/index.ts';
+	import { juzStore } from '#lib/stores/juz.svelte.ts';
 	import {
 		createGlobalQuizQuestions,
 		isSurahQuizMode,
@@ -20,7 +21,7 @@
 	const questions = $derived.by(() => {
 		void runId;
 		if (!mode || isSurahQuizMode(mode)) return [];
-		return createGlobalQuizQuestions(mode);
+		return createGlobalQuizQuestions(mode, juzStore.activeJuz);
 	});
 
 	function handleSurahSelect(surah: Surah) {
@@ -43,7 +44,7 @@
 				: 'Pilih Surat — Kuis Melanjutkan Ayat'}
 		subtitle={mode === 'melanjutkan_ayat'
 			? 'Pilih salah satu surat untuk mulai melanjutkan bacaan dari ayat 1 atau ayat tertentu'
-			: 'Pilih salah satu dari 37 surat di Juz 30 untuk memulai kuis'}
+			: 'Pilih salah satu surat di {juzStore.meta.title} untuk memulai kuis'}
 		onSelect={handleSurahSelect}
 		onBack={() => void goto(resolve('/'))}
 	/>

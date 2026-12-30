@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Ayah } from '#lib/data/juz30.ts';
+import type { Ayah } from '#lib/data/index.ts';
 import {
 	groupAyahs,
 	groupAyahsByOpeningSimilarity,

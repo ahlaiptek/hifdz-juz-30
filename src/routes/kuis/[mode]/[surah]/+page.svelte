@@ -4,7 +4,8 @@
 	import { page } from '$app/state';
 	import MelanjutkanAyatQuiz from '#lib/components/MelanjutkanAyatQuiz.svelte';
 	import QuizPlayer from '#lib/components/QuizPlayer.svelte';
-	import { getSurahByNumber } from '#lib/data/juz30.ts';
+	import { getSurahByNumber } from '#lib/data/index.ts';
+	import { juzStore } from '#lib/stores/juz.svelte.ts';
 	import {
 		createSurahQuizQuestions,
 		isSurahQuizMode,
@@ -14,14 +15,14 @@
 	} from '#lib/quiz/modes.ts';
 
 	const mode = $derived(parseQuizModeSlug(page.params.mode));
-	const surah = $derived(getSurahByNumber(Number(page.params.surah)));
+	const surah = $derived(getSurahByNumber(Number(page.params.surah), juzStore.activeJuz));
 
 	let runId = $state(0);
 
 	const questions = $derived.by(() => {
 		void runId;
 		if (!mode || !isSurahQuizMode(mode) || mode === 'melanjutkan_ayat' || !surah) return [];
-		return createSurahQuizQuestions(mode, surah);
+		return createSurahQuizQuestions(mode, surah, surah.juzNumber);
 	});
 </script>
 

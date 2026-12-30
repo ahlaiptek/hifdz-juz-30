@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { JUZ_30_SURAHS, toArabicDigits, type Surah } from '#lib/data/juz30.ts';
+	import { toArabicDigits, type Surah } from '#lib/data/index.ts';
+	import { juzStore } from '#lib/stores/juz.svelte.ts';
 	import { hafalUrutanStore } from '#lib/stores/hafalUrutan.svelte.ts';
 	import {
 		getOrderedSurahs,
@@ -39,7 +40,10 @@
 		}
 	});
 
-	const orderedSurahs = $derived(getOrderedSurahs(JUZ_30_SURAHS, hafalUrutanStore.state.direction));
+	const juzSurahs = $derived(juzStore.surahs);
+	const firstSurahNum = $derived(juzSurahs[0]?.number ?? 1);
+	const lastSurahNum = $derived(juzSurahs[juzSurahs.length - 1]?.number ?? 114);
+	const orderedSurahs = $derived(getOrderedSurahs(juzSurahs, hafalUrutanStore.state.direction));
 
 	const groups = $derived(groupSurahs(orderedSurahs, hafalUrutanStore.state.groupSize));
 
@@ -55,7 +59,12 @@
 		return activeSurahs.every((s) => Boolean(hafalUrutanStore.state.masteredSurahs[s.number]));
 	});
 
-	const masteredPercent = $derived(Math.round((hafalUrutanStore.masteredCount / 37) * 100));
+	const masteredInJuzCount = $derived(
+		juzSurahs.filter((s) => Boolean(hafalUrutanStore.state.masteredSurahs[s.number])).length
+	);
+	const masteredPercent = $derived(
+		juzSurahs.length > 0 ? Math.round((masteredInJuzCount / juzSurahs.length) * 100) : 0
+	);
 
 	// Stage 2 derived values
 	const sambungTotalSteps = $derived(Math.max(0, activeSurahs.length - 1));
@@ -243,7 +252,7 @@
 				<span
 					class="inline-block rounded-full border border-white/15 bg-white/10 px-3 py-0.5 text-[11px] font-semibold tracking-wide text-emerald-100"
 				>
-					Mode Proses Menghafal • 37 Surat
+					Mode Proses Menghafal • {juzSurahs.length} Surat ({juzStore.meta.title})
 				</span>
 				<h2 class="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
 					Proses Menghafal Urutan Surat
@@ -258,7 +267,7 @@
 			>
 				<p class="text-[11px] font-medium text-emerald-200/80">Hafal Urutan</p>
 				<p class="mt-0.5 text-xl font-bold tabular-nums">
-					{hafalUrutanStore.masteredCount}/37 ({masteredPercent}%)
+					{masteredInJuzCount}/{juzSurahs.length} ({masteredPercent}%)
 				</p>
 			</div>
 		</div>
@@ -292,7 +301,7 @@
 							? 'bg-emerald-600 text-white shadow-xs'
 							: 'bg-stone-100 text-stone-700 hover:bg-stone-200/80 dark:bg-emerald-950/60 dark:text-stone-300'}"
 					>
-						Maju (78 → 114)
+						Maju ({firstSurahNum} → {lastSurahNum})
 					</button>
 					<button
 						type="button"
@@ -302,7 +311,7 @@
 							? 'bg-emerald-600 text-white shadow-xs'
 							: 'bg-stone-100 text-stone-700 hover:bg-stone-200/80 dark:bg-emerald-950/60 dark:text-stone-300'}"
 					>
-						Mundur (114 → 78)
+						Mundur ({lastSurahNum} → {firstSurahNum})
 					</button>
 				</div>
 			</div>
@@ -323,7 +332,7 @@
 							? 'bg-emerald-600 text-white shadow-xs'
 							: 'bg-stone-100 text-stone-700 hover:bg-stone-200/80 dark:bg-emerald-950/60 dark:text-stone-300'}"
 					>
-						Semua (37)
+						Semua ({juzSurahs.length})
 					</button>
 					<button
 						type="button"
@@ -342,7 +351,7 @@
 						<input
 							type="number"
 							min="1"
-							max="37"
+							max={juzSurahs.length}
 							aria-label="Jumlah surat per bagian"
 							value={customSizeInput}
 							oninput={(e) => handleCustomSizeInput(e.currentTarget.value)}

@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { JUZ_30_SURAHS, toArabicDigits, type Surah } from '#lib/data/juz30.ts';
+	import { AVAILABLE_JUZ_LIST, toArabicDigits, type SurahInJuz } from '#lib/data/index.ts';
+	import { juzStore } from '#lib/stores/juz.svelte.ts';
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
 
 	interface Props {
 		title: string;
 		subtitle: string;
-		onSelect: (surah: Surah) => void;
+		onSelect: (surah: SurahInJuz) => void;
 		onBack: () => void;
 	}
 
@@ -14,9 +15,14 @@
 	let searchQuery = $state('');
 	let filter = $state<'all' | 'memorized' | 'unmemorized'>('all');
 
+	const juzSurahs = $derived(juzStore.surahs);
+	const memorizedInJuz = $derived(progressStore.getMemorizedCountForJuz(juzStore.activeJuz));
+	const firstSurahNum = $derived(juzSurahs[0]?.number ?? 1);
+	const lastSurahNum = $derived(juzSurahs[juzSurahs.length - 1]?.number ?? 114);
+
 	const filteredSurahs = $derived.by(() => {
 		const q = searchQuery.trim();
-		return JUZ_30_SURAHS.filter((s) => {
+		return juzSurahs.filter((s) => {
 			const stat = progressStore.state.surahStats[s.number];
 			if (filter === 'memorized' && !stat?.memorized) return false;
 			if (filter === 'unmemorized' && stat?.memorized) return false;
@@ -66,6 +72,20 @@
 				{title}
 			</h2>
 			<p class="text-xs text-stone-500 sm:text-sm dark:text-stone-400">{subtitle}</p>
+			<div class="flex flex-wrap items-center gap-1.5 pt-1">
+				{#each AVAILABLE_JUZ_LIST as juz (juz.number)}
+					<button
+						type="button"
+						onclick={() => juzStore.setActiveJuz(juz.number)}
+						class="rounded-lg px-2.5 py-1 text-xs font-semibold transition {juzStore.activeJuz ===
+						juz.number
+							? 'bg-emerald-600 text-white shadow-xs'
+							: 'border border-stone-200/90 bg-white text-stone-600 hover:border-emerald-300 hover:text-stone-900 dark:border-emerald-900/70 dark:bg-[#111a16] dark:text-stone-300'}"
+					>
+						{juz.title}
+					</button>
+				{/each}
+			</div>
 		</div>
 
 		<div
@@ -78,7 +98,7 @@
 					? 'bg-white text-stone-900 shadow-xs dark:bg-emerald-900/80 dark:text-stone-50'
 					: 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200'}"
 			>
-				Semua (37)
+				Semua ({juzSurahs.length})
 			</button>
 			<button
 				type="button"
@@ -96,7 +116,7 @@
 					? 'bg-white text-stone-900 shadow-xs dark:bg-emerald-900/80 dark:text-stone-50'
 					: 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200'}"
 			>
-				Sudah Hafal ({progressStore.memorizedCount})
+				Sudah Hafal ({memorizedInJuz})
 			</button>
 		</div>
 	</div>
@@ -118,7 +138,7 @@
 		<input
 			type="text"
 			bind:value={searchQuery}
-			placeholder="Cari nomor surat (78 - 114) atau nama Arab..."
+			placeholder="Cari nomor surat ({firstSurahNum} - {lastSurahNum}) atau nama Arab..."
 			class="w-full rounded-xl border border-stone-200/90 bg-white py-3 pr-10 pl-11 text-sm text-stone-900 transition placeholder:text-stone-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-emerald-900/70 dark:bg-[#111a16] dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-emerald-500"
 		/>
 		{#if searchQuery}

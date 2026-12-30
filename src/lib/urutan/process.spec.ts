@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JUZ_30_SURAHS } from '#lib/data/juz30.ts';
+import { JUZ_30_SURAHS } from '#lib/data/index.ts';
 import { getOrderedSurahs, groupSurahs, shuffleSurahs } from './process.ts';
 
 describe('urutan process helpers', () => {

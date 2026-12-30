@@ -3,9 +3,10 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import MurojaahReader from '#lib/components/MurojaahReader.svelte';
-	import { getSurahByNumber } from '#lib/data/juz30.ts';
+	import { getSurahByNumber } from '#lib/data/index.ts';
+	import { juzStore } from '#lib/stores/juz.svelte.ts';
 
-	const surah = $derived(getSurahByNumber(Number(page.params.surah)));
+	const surah = $derived(getSurahByNumber(Number(page.params.surah), juzStore.activeJuz));
 </script>
 
 {#if surah}
@@ -26,7 +27,7 @@
 	>
 		<h2 class="text-xl font-bold text-stone-900 dark:text-stone-50">Surat tidak ditemukan</h2>
 		<p class="mt-2 text-sm text-stone-500 dark:text-stone-400">
-			Pilih surat dari daftar Juz 30 (78–114) untuk memulai murojaah.
+			Pilih surat dari daftar yang tersedia untuk memulai murojaah.
 		</p>
 		<a
 			href={resolve('/murojaah')}

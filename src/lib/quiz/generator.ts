@@ -1,4 +1,10 @@
-import { JUZ_30_SURAHS, getSurahByNumber, toArabicDigits, type Surah } from '#lib/data/juz30.ts';
+import {
+	ALL_AVAILABLE_SURAHS,
+	getSurahByNumber,
+	getSurahsByJuz,
+	toArabicDigits,
+	type Surah
+} from '#lib/data/index.ts';
 import type { QuizMode } from '#lib/stores/progress.svelte.ts';
 
 export interface QuizOption {
@@ -35,22 +41,46 @@ function pickRandom<T>(arr: T[], count: number): T[] {
 	return shuffle(arr).slice(0, count);
 }
 
-export function generateUrutanQuestions(count = 10): QuizQuestion[] {
+function pickSurahDistractors(
+	juzSurahs: Surah[],
+	excludeNumbers: number[],
+	needed = 3
+): Surah[] {
+	const inJuz = juzSurahs.filter((s) => !excludeNumbers.includes(s.number));
+	const picked = pickRandom(inJuz, needed);
+	if (picked.length >= needed) return picked;
+
+	const pickedNumbers = new Set([...excludeNumbers, ...picked.map((s) => s.number)]);
+	const fallback = shuffle(
+		ALL_AVAILABLE_SURAHS.filter((s) => !pickedNumbers.has(s.number))
+	);
+	for (const s of fallback) {
+		if (!pickedNumbers.has(s.number)) {
+			picked.push(s);
+			pickedNumbers.add(s.number);
+		}
+		if (picked.length >= needed) break;
+	}
+	return picked;
+}
+
+export function generateUrutanQuestions(count = 10, juzNumber = 30): QuizQuestion[] {
+	const juzSurahs = getSurahsByJuz(juzNumber);
+	if (juzSurahs.length === 0) return [];
+
+	const minSurahNum = Math.min(...juzSurahs.map((s) => s.number));
+	const maxSurahNum = Math.max(...juzSurahs.map((s) => s.number));
 	const questions: QuizQuestion[] = [];
-	const indices = shuffle(JUZ_30_SURAHS.map((_, idx) => idx));
+	const indices = shuffle(juzSurahs.map((_, idx) => idx));
 
 	for (let i = 0; i < Math.min(count, indices.length); i++) {
 		const idx = indices[i];
-		const surah = JUZ_30_SURAHS[idx];
+		const surah = juzSurahs[idx];
 		const variantRoll = i % 3;
 
-		if (variantRoll === 0 && idx < JUZ_30_SURAHS.length - 1) {
-			// After
-			const nextSurah = JUZ_30_SURAHS[idx + 1];
-			const distractors = pickRandom(
-				JUZ_30_SURAHS.filter((s) => s.number !== nextSurah.number && s.number !== surah.number),
-				3
-			);
+		if (variantRoll === 0 && idx < juzSurahs.length - 1) {
+			const nextSurah = juzSurahs[idx + 1];
+			const distractors = pickSurahDistractors(juzSurahs, [surah.number, nextSurah.number], 3);
 			const options = shuffle([nextSurah, ...distractors]).map((s) => ({
 				id: String(s.number),
 				label: s.arabicName,
@@ -70,12 +100,8 @@ export function generateUrutanQuestions(count = 10): QuizQuestion[] {
 				explanationLabel: `Setelah surat ke-${surah.number} adalah surat ke-${nextSurah.number}`
 			});
 		} else if (variantRoll === 1 && idx > 0) {
-			// Before
-			const prevSurah = JUZ_30_SURAHS[idx - 1];
-			const distractors = pickRandom(
-				JUZ_30_SURAHS.filter((s) => s.number !== prevSurah.number && s.number !== surah.number),
-				3
-			);
+			const prevSurah = juzSurahs[idx - 1];
+			const distractors = pickSurahDistractors(juzSurahs, [surah.number, prevSurah.number], 3);
 			const options = shuffle([prevSurah, ...distractors]).map((s) => ({
 				id: String(s.number),
 				label: s.arabicName,
@@ -95,12 +121,13 @@ export function generateUrutanQuestions(count = 10): QuizQuestion[] {
 				explanationLabel: `Sebelum surat ke-${surah.number} adalah surat ke-${prevSurah.number}`
 			});
 		} else {
-			// Surah number
 			const wrongNumbers = new Set<number>();
-			const offsets = shuffle([-3, -2, -1, 1, 2, 3, 4, -4]);
+			const rangeMin = juzSurahs.length >= 4 ? minSurahNum : 1;
+			const rangeMax = juzSurahs.length >= 4 ? maxSurahNum : 114;
+			const offsets = shuffle([-4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
 			for (const off of offsets) {
 				const candidate = surah.number + off;
-				if (candidate >= 78 && candidate <= 114 && candidate !== surah.number) {
+				if (candidate >= rangeMin && candidate <= rangeMax && candidate !== surah.number) {
 					wrongNumbers.add(candidate);
 				}
 				if (wrongNumbers.size === 3) break;
@@ -130,8 +157,9 @@ export function generateUrutanQuestions(count = 10): QuizQuestion[] {
 	return questions;
 }
 
-export function generateJumlahAyatQuestions(count = 10): QuizQuestion[] {
-	const selected = pickRandom(JUZ_30_SURAHS, count);
+export function generateJumlahAyatQuestions(count = 10, juzNumber = 30): QuizQuestion[] {
+	const juzSurahs = getSurahsByJuz(juzNumber);
+	const selected = pickRandom(juzSurahs, Math.min(count, juzSurahs.length));
 
 	return selected.map((surah, idx) => {
 		const actual = surah.numberOfAyahs;
@@ -167,14 +195,23 @@ export function generateJumlahAyatQuestions(count = 10): QuizQuestion[] {
 	});
 }
 
-export function generateMakkiyahMadaniyahQuestions(count = 10): QuizQuestion[] {
-	const madaniyah = JUZ_30_SURAHS.filter((s) => s.revelationType === 'Madaniyah');
-	const makkiyah = JUZ_30_SURAHS.filter((s) => s.revelationType === 'Makkiyah');
+export function generateMakkiyahMadaniyahQuestions(count = 10, juzNumber = 30): QuizQuestion[] {
+	const juzSurahs = getSurahsByJuz(juzNumber);
+	const actualCount = Math.min(count, juzSurahs.length);
+	if (actualCount === 0) return [];
 
-	// Guarantee balanced representation of Madaniyah surahs (2-3 in a 10-question round)
-	const madaniyahCount = Math.min(madaniyah.length, Math.max(2, Math.floor(count * 0.3)));
-	const pickedMadaniyah = pickRandom(madaniyah, madaniyahCount);
-	const pickedMakkiyah = pickRandom(makkiyah, count - pickedMadaniyah.length);
+	const madaniyah = juzSurahs.filter((s) => s.revelationType === 'Madaniyah');
+	const makkiyah = juzSurahs.filter((s) => s.revelationType === 'Makkiyah');
+
+	const madaniyahTarget =
+		madaniyah.length === 0
+			? 0
+			: makkiyah.length === 0
+				? actualCount
+				: Math.min(madaniyah.length, Math.max(1, Math.floor(actualCount * 0.3)));
+
+	const pickedMadaniyah = pickRandom(madaniyah, madaniyahTarget);
+	const pickedMakkiyah = pickRandom(makkiyah, actualCount - pickedMadaniyah.length);
 	const selected = shuffle([...pickedMadaniyah, ...pickedMakkiyah]);
 
 	return selected.map((surah, idx) => ({
@@ -202,10 +239,10 @@ function buildAyahDistractors(surah: Surah, excludeNumbers: number[], needed = 3
 	const picked = pickRandom(sameSurahPool, needed);
 	if (picked.length >= needed) return picked;
 
-	// For very short surahs (3-4 ayahs), supplement from other short Juz 30 surahs
+	// For very short surahs (3-4 ayahs), supplement from other short surahs
 	const otherPool = shuffle(
-		JUZ_30_SURAHS.filter((s) => s.number !== surah.number && s.numberOfAyahs <= 8).flatMap((s) =>
-			s.ayahs.map((a) => a.text)
+		ALL_AVAILABLE_SURAHS.filter((s) => s.number !== surah.number && s.numberOfAyahs <= 8).flatMap(
+			(s) => s.ayahs.map((a) => a.text)
 		)
 	);
 
@@ -218,15 +255,20 @@ function buildAyahDistractors(surah: Surah, excludeNumbers: number[], needed = 3
 	return picked;
 }
 
-export function generateLanjutanAyatQuestions(surahNumber: number, maxCount = 10): QuizQuestion[] {
-	const surah = getSurahByNumber(surahNumber);
+export function generateLanjutanAyatQuestions(
+	surahNumber: number,
+	maxCount = 10,
+	juzNumber?: number
+): QuizQuestion[] {
+	const surah = getSurahByNumber(surahNumber, juzNumber);
 	if (!surah || surah.ayahs.length < 2) return [];
 
-	const validAnchors = surah.ayahs.slice(0, -1); // 1 .. N-1
-	const chosenAnchors = pickRandom(validAnchors, Math.min(maxCount, validAnchors.length));
+	const validIndices = surah.ayahs.slice(0, -1).map((_, idx) => idx);
+	const chosenIndices = pickRandom(validIndices, Math.min(maxCount, validIndices.length));
 
-	return chosenAnchors.map((anchor, idx) => {
-		const nextAyah = surah.ayahs[anchor.number]; // 0-indexed: anchor.number is next ayah (anchor.number + 1)
+	return chosenIndices.map((ayahIdx, idx) => {
+		const anchor = surah.ayahs[ayahIdx];
+		const nextAyah = surah.ayahs[ayahIdx + 1];
 		const distractors = buildAyahDistractors(surah, [anchor.number, nextAyah.number], 3);
 
 		const rawOptions = [
@@ -256,15 +298,20 @@ export function generateLanjutanAyatQuestions(surahNumber: number, maxCount = 10
 	});
 }
 
-export function generateSebelumAyatQuestions(surahNumber: number, maxCount = 10): QuizQuestion[] {
-	const surah = getSurahByNumber(surahNumber);
+export function generateSebelumAyatQuestions(
+	surahNumber: number,
+	maxCount = 10,
+	juzNumber?: number
+): QuizQuestion[] {
+	const surah = getSurahByNumber(surahNumber, juzNumber);
 	if (!surah || surah.ayahs.length < 2) return [];
 
-	const validAnchors = surah.ayahs.slice(1); // 2 .. N
-	const chosenAnchors = pickRandom(validAnchors, Math.min(maxCount, validAnchors.length));
+	const validIndices = surah.ayahs.slice(1).map((_, idx) => idx + 1);
+	const chosenIndices = pickRandom(validIndices, Math.min(maxCount, validIndices.length));
 
-	return chosenAnchors.map((anchor, idx) => {
-		const prevAyah = surah.ayahs[anchor.number - 2]; // 0-indexed: anchor.number - 2 is ayah (anchor.number - 1)
+	return chosenIndices.map((ayahIdx, idx) => {
+		const anchor = surah.ayahs[ayahIdx];
+		const prevAyah = surah.ayahs[ayahIdx - 1];
 		const distractors = buildAyahDistractors(surah, [anchor.number, prevAyah.number], 3);
 
 		const rawOptions = [

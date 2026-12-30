@@ -1,0 +1,30 @@
+import type { Surah } from '../types.ts';
+
+export const SURAH_113: Surah = {
+	"number": 113,
+	"arabicName": "سُورَةُ الفَلَقِ",
+	"numberOfAyahs": 5,
+	"revelationType": "Makkiyah",
+	"ayahs": [
+		{
+			"number": 1,
+			"text": "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ"
+		},
+		{
+			"number": 2,
+			"text": "مِن شَرِّ مَا خَلَقَ"
+		},
+		{
+			"number": 3,
+			"text": "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ"
+		},
+		{
+			"number": 4,
+			"text": "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ"
+		},
+		{
+			"number": 5,
+			"text": "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ"
+		}
+	]
+};
