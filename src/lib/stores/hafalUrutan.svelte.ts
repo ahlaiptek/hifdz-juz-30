@@ -132,6 +132,32 @@ class HafalUrutanStore {
 		return this.masteredCount > 0;
 	}
 
+	replaceState(next: Partial<HafalUrutanStorageState>) {
+		const defaults = createDefaultState();
+		this.state = {
+			direction: next.direction === 'mundur' ? 'mundur' : 'maju',
+			groupSize:
+				next.groupSize === null
+					? null
+					: typeof next.groupSize === 'number' &&
+						  Number.isFinite(next.groupSize) &&
+						  next.groupSize >= 1
+						? Math.floor(next.groupSize)
+						: defaults.groupSize,
+			selectedGroupIndex:
+				typeof next.selectedGroupIndex === 'number' && next.selectedGroupIndex >= 0
+					? Math.floor(next.selectedGroupIndex)
+					: 0,
+			stage: next.stage === 'sambung' || next.stage === 'susun' ? next.stage : 'hafalkan',
+			blurNames: typeof next.blurNames === 'boolean' ? next.blurNames : false,
+			masteredSurahs:
+				next.masteredSurahs && typeof next.masteredSurahs === 'object'
+					? next.masteredSurahs
+					: {}
+		};
+		this.persist();
+	}
+
 	resetAll() {
 		this.state = createDefaultState();
 		if (typeof window !== 'undefined') {

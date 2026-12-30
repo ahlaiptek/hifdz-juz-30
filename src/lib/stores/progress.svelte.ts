@@ -184,6 +184,20 @@ class ProgressStore {
 		this.save();
 	}
 
+	replaceState(next: Partial<ProgressState>) {
+		const defaults = createDefaultState();
+		this.state = {
+			...defaults,
+			...next,
+			theme: next.theme === 'dark' ? 'dark' : 'light',
+			modeStats: { ...defaults.modeStats, ...(next.modeStats ?? {}) },
+			surahStats: { ...defaults.surahStats, ...(next.surahStats ?? {}) },
+			recentSessions: Array.isArray(next.recentSessions) ? next.recentSessions : []
+		};
+		this.applyTheme();
+		this.save();
+	}
+
 	resetProgress() {
 		const currentTheme = this.state.theme;
 		this.state = createDefaultState();

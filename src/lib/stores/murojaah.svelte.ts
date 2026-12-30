@@ -117,6 +117,35 @@ class MurojaahPrefsStore {
 		this.persist();
 	}
 
+	replaceState(next: Partial<MurojaahPrefsState>) {
+		const defaults = createDefaultPrefs();
+		this.state = {
+			groupSize:
+				next.groupSize === null ||
+				(typeof next.groupSize === 'number' &&
+					Number.isFinite(next.groupSize) &&
+					next.groupSize >= 1)
+					? next.groupSize
+					: defaults.groupSize,
+			colorfulAyahs:
+				typeof next.colorfulAyahs === 'boolean' ? next.colorfulAyahs : defaults.colorfulAyahs,
+			hideMode: typeof next.hideMode === 'boolean' ? next.hideMode : defaults.hideMode,
+			viewMode:
+				next.viewMode && VALID_VIEW_MODES.includes(next.viewMode)
+					? next.viewMode
+					: defaults.viewMode,
+			shuffleSeed:
+				typeof next.shuffleSeed === 'number' && Number.isFinite(next.shuffleSeed)
+					? next.shuffleSeed
+					: defaults.shuffleSeed,
+			selectedGroupBySurah:
+				next.selectedGroupBySurah && typeof next.selectedGroupBySurah === 'object'
+					? next.selectedGroupBySurah
+					: {}
+		};
+		this.persist();
+	}
+
 	setSelectedGroup(surahNumber: number, groupIndex: number | null) {
 		this.state.selectedGroupBySurah = {
 			...this.state.selectedGroupBySurah,

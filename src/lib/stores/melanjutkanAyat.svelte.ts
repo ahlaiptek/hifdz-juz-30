@@ -162,6 +162,21 @@ class MelanjutkanAyatStore {
 		this.persist();
 	}
 
+	replaceState(next: Partial<MelanjutkanAyatStorageState>) {
+		const defaults = createDefaultState();
+		this.state = {
+			sessionsBySurah:
+				next.sessionsBySurah && typeof next.sessionsBySurah === 'object'
+					? next.sessionsBySurah
+					: defaults.sessionsBySurah,
+			lastStartAyahBySurah:
+				next.lastStartAyahBySurah && typeof next.lastStartAyahBySurah === 'object'
+					? next.lastStartAyahBySurah
+					: defaults.lastStartAyahBySurah
+		};
+		this.persist();
+	}
+
 	resetAll() {
 		this.state = createDefaultState();
 		if (typeof window !== 'undefined') {

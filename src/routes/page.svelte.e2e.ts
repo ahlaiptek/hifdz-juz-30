@@ -241,4 +241,36 @@ test.describe('Hifdz Al-Quran App', () => {
 		expect(parsed.masteredSurahs['78']).toBe(true);
 		expect(parsed.masteredSurahs['79']).toBe(true);
 	});
+
+	test('can export and import progress data from home page', async ({ page }) => {
+		await page.goto('/murojaah/1');
+		await page.getByRole('button', { name: 'Tandai Hafal' }).click();
+
+		await page.goto('/');
+		const [download] = await Promise.all([
+			page.waitForEvent('download'),
+			page.getByRole('button', { name: 'Export Progres' }).click()
+		]);
+		expect(download.suggestedFilename()).toMatch(/^hifdz-progres-\d{4}-\d{2}-\d{2}\.json$/);
+		const filePath = await download.path();
+		expect(filePath).not.toBeNull();
+
+		// Reset all data
+		await page.getByRole('button', { name: 'Reset Semua Data' }).click();
+		await page.getByRole('button', { name: 'Ya, Reset Semua' }).click();
+		await expect(page.getByText('Semua data progres, XP, streak, dan status hafalan telah direset.')).toBeVisible();
+
+		// Import the exported file back
+		await page.setInputFiles('input[aria-label="Import file backup progres"]', filePath!);
+		await expect(page.getByText('Data progres berhasil diimpor dan diterapkan.')).toBeVisible();
+
+		const stored = await page.evaluate(() =>
+			window.localStorage.getItem('hifdz_juz30_progress_v1')
+		);
+		expect(stored).not.toBeNull();
+		const parsed = JSON.parse(stored!) as {
+			surahStats: Record<string, { memorized: boolean }>;
+		};
+		expect(parsed.surahStats['1'].memorized).toBe(true);
+	});
 });

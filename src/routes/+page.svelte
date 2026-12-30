@@ -2,6 +2,11 @@
 	import { resolve } from '$app/paths';
 	import { AVAILABLE_JUZ_LIST, getSurahByNumber } from '#lib/data/index.ts';
 	import { MODE_LABELS } from '#lib/quiz/modes.ts';
+	import {
+		applyProgressBackup,
+		downloadProgressBackup,
+		parseProgressBackup
+	} from '#lib/stores/backup.ts';
 	import { hafalUrutanStore } from '#lib/stores/hafalUrutan.svelte.ts';
 	import { juzStore } from '#lib/stores/juz.svelte.ts';
 	import { melanjutkanAyatStore } from '#lib/stores/melanjutkanAyat.svelte.ts';
@@ -9,6 +14,44 @@
 
 	let confirmReset = $state(false);
 	let resetDoneMessage = $state(false);
+	let backupFeedback = $state<{ type: 'success' | 'error'; message: string } | null>(null);
+	let importInputEl: HTMLInputElement | undefined = $state();
+
+	function handleExportBackup() {
+		confirmReset = false;
+		resetDoneMessage = false;
+		const filename = downloadProgressBackup();
+		backupFeedback = {
+			type: 'success',
+			message: `Data progres berhasil diekspor ke ${filename}.`
+		};
+	}
+
+	async function handleImportBackup(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file) return;
+
+		confirmReset = false;
+		resetDoneMessage = false;
+
+		try {
+			const raw = await file.text();
+			const parsed = parseProgressBackup(raw);
+			applyProgressBackup(parsed);
+			backupFeedback = {
+				type: 'success',
+				message: 'Data progres berhasil diimpor dan diterapkan.'
+			};
+		} catch (err) {
+			backupFeedback = {
+				type: 'error',
+				message: err instanceof Error ? err.message : 'Gagal mengimpor file backup.'
+			};
+		} finally {
+			input.value = '';
+		}
+	}
 
 	const activeMeta = $derived(juzStore.meta);
 	const activeSurahs = $derived(juzStore.surahs);
@@ -375,37 +418,92 @@
 				</h3>
 				<p class="mt-0.5 text-xs text-stone-500 tabular-nums dark:text-stone-400">
 					Tersimpan di localStorage browser • {progressStore.state.totalXp} XP •
-					{progressStore.memorizedCount}/37 surat hafal • {progressStore.state.totalAnswered} soal terjawab
+					{memorizedInJuz}/{activeSurahs.length} surat hafal ({activeMeta.title}) • {progressStore
+						.state.totalAnswered} soal terjawab
 				</p>
 			</div>
 
+			<input
+				bind:this={importInputEl}
+				type="file"
+				accept=".json,application/json"
+				onchange={handleImportBackup}
+				class="hidden"
+				aria-label="Import file backup progres"
+			/>
+
 			{#if !confirmReset}
-				<button
-					type="button"
-					disabled={!hasAnyData}
-					onclick={() => {
-						confirmReset = true;
-						resetDoneMessage = false;
-					}}
-					class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition {hasAnyData
-						? 'border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50'
-						: 'cursor-not-allowed border border-stone-200/70 bg-stone-100 text-stone-400 dark:border-emerald-950 dark:bg-emerald-950/30 dark:text-stone-600'}"
-				>
-					<svg
-						class="h-3.5 w-3.5"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
+				<div class="flex flex-wrap items-center gap-2">
+					<button
+						type="button"
+						onclick={handleExportBackup}
+						class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
 					>
-						<path d="M3 6h18" />
-						<path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-						<path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-					</svg>
-					<span>Reset Semua Data</span>
-				</button>
+						<svg
+							class="h-3.5 w-3.5"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+							<polyline points="7 10 12 15 17 10" />
+							<line x1="12" x2="12" y1="15" y2="3" />
+						</svg>
+						<span>Export Progres</span>
+					</button>
+
+					<button
+						type="button"
+						onclick={() => importInputEl?.click()}
+						class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-stone-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-stone-200 dark:hover:bg-emerald-900/50"
+					>
+						<svg
+							class="h-3.5 w-3.5"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+							<polyline points="17 8 12 3 7 8" />
+							<line x1="12" x2="12" y1="3" y2="15" />
+						</svg>
+						<span>Import Progres</span>
+					</button>
+
+					<button
+						type="button"
+						disabled={!hasAnyData}
+						onclick={() => {
+							confirmReset = true;
+							resetDoneMessage = false;
+							backupFeedback = null;
+						}}
+						class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition {hasAnyData
+							? 'border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50'
+							: 'cursor-not-allowed border border-stone-200/70 bg-stone-100 text-stone-400 dark:border-emerald-950 dark:bg-emerald-950/30 dark:text-stone-600'}"
+					>
+						<svg
+							class="h-3.5 w-3.5"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M3 6h18" />
+							<path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+							<path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+						</svg>
+						<span>Reset Semua Data</span>
+					</button>
+				</div>
 			{:else}
 				<div class="flex flex-wrap items-center gap-2">
 					<span class="text-xs font-medium text-rose-600 dark:text-rose-400">
@@ -434,6 +532,17 @@
 				</div>
 			{/if}
 		</div>
+
+		{#if backupFeedback}
+			<div
+				class="mt-4 rounded-xl border px-4 py-2.5 text-xs font-medium {backupFeedback.type ===
+				'success'
+					? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300'
+					: 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300'}"
+			>
+				{backupFeedback.message}
+			</div>
+		{/if}
 
 		{#if resetDoneMessage}
 			<div

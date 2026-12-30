@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { progressStore } from '#lib/stores/progress.svelte.ts';
 	import { juzStore } from '#lib/stores/juz.svelte.ts';
+	import { murojaahPrefsStore } from '#lib/stores/murojaah.svelte.ts';
 	import { melanjutkanAyatStore } from '#lib/stores/melanjutkanAyat.svelte.ts';
 	import { hafalUrutanStore } from '#lib/stores/hafalUrutan.svelte.ts';
 	import { onMount } from 'svelte';
@@ -17,6 +18,7 @@
 	onMount(() => {
 		juzStore.init();
 		progressStore.init();
+		murojaahPrefsStore.init();
 		melanjutkanAyatStore.init();
 		hafalUrutanStore.init();
 	});
